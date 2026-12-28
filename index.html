@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Glenvar Database</title>
+<meta name="claude:search" content="A phone app for a backyard basketball league's stats. Tap through all-time and tournament leaders, team pages, box scores and a profile for every player with game logs and shooting. Dark, sports-app style, like a fantasy league or stats app.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="img/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Glenvar">
+<meta name="theme-color" content="#0d0f13">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d0f13;--pan:#161920;--pan2:#1d212a;--line:#262b35;--ink:#f3f4f6;--mut:#9399a5;--acc:#f58426;--gold:#f2c14e;--good:#3ecf8e;--bad:#ff6b6b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+h1,h2,h3{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;letter-spacing:.5px;margin:0;line-height:1.05}
+h1{font-size:40px}h2{font-size:28px;margin:26px 0 10px}h3{font-size:22px}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 10px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+header img{width:34px;height:34px}
+header .t{font-family:"Bebas Neue",Impact,sans-serif;font-size:26px;flex:1;line-height:1}
+.back{width:44px;height:44px;margin-left:-10px;font-size:26px;display:none}
+.back.on{display:block}
+#scope{display:flex;gap:8px;padding:12px 16px 0;overflow-x:auto}
+.pick{display:flex;align-items:center;gap:10px;width:100%;font-size:14px;color:var(--mut);font-weight:600}
+.pick select{flex:1;min-height:44px;padding:0 36px 0 14px;border-radius:12px;background:var(--pan) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239399a5' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 14px center;border:1px solid var(--line);color:var(--ink);font:600 16px Inter,sans-serif;appearance:none;-webkit-appearance:none}
+.fmt{font:600 14px Inter,sans-serif;color:var(--mut);margin-left:6px}
+.box td.pl small{display:block;font-size:12px;color:var(--mut);font-weight:500}
+.row.more{justify-content:center;color:var(--acc);font-weight:700;border-bottom:0}
+.chip{flex:none;padding:8px 16px;border-radius:99px;background:var(--pan);border:1px solid var(--line);font-size:14px;font-weight:600;min-height:44px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+main{padding:4px 16px calc(96px + env(safe-area-inset-bottom,0px));max-width:720px;margin:0 auto}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:6;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--pan);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{padding:8px 0 10px;font-size:13px;font-weight:600;color:var(--mut);display:grid;justify-items:center;gap:3px;min-height:56px}
+nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2}
+nav button.on{color:var(--acc)}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:16px;padding:14px}
+.note{background:#2a2113;border:1px solid #4a3818;color:#f3d9a8;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:14px}
+.face{width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--pan2);flex:none}
+.logo{width:26px;height:26px;object-fit:contain;flex:none}
+.row{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.row:last-child{border-bottom:0}
+.row .n{flex:1}
+.row .n b{display:block;font-size:16px}
+.row .n small{color:var(--mut);font-size:13px}
+.row .v{font-family:"Bebas Neue",Impact,sans-serif;font-size:30px;line-height:1;text-align:right}
+.row .v small{display:block;font:500 13px Inter,sans-serif;color:var(--mut)}
+.rk{width:22px;color:var(--mut);font-weight:700;text-align:center;flex:none}
+.hero{border-radius:20px;padding:18px;position:relative;overflow:hidden;margin-top:14px}
+.hero .lbl{font-size:14px;font-weight:700;color:#fff;text-shadow:0 1px 2px #0009}
+.hero h1,.prof h1,.tcard h3{text-shadow:0 1px 3px #0008}
+.rules{margin-top:14px;font-size:14px;color:var(--mut);display:flex;gap:8px 14px;flex-wrap:wrap}
+.rules b{color:var(--ink)}
+.w{color:var(--good)}.l2{color:var(--bad)}
+.game.champ{box-shadow:inset 3px 0 var(--gold)}
+.v.stat{font:600 15px Inter,sans-serif}
+.hero h1{font-size:46px;margin:2px 0 10px}
+.hero .faces{display:flex;gap:6px;flex-wrap:wrap}
+.hero .faces button{display:grid;justify-items:center;gap:4px;font-size:13px;font-weight:600}
+.hero .faces img{width:58px;height:58px;border:2px solid #fff6}
+.hero .big{position:absolute;right:-18px;top:-10px;width:150px;opacity:.95}
+.scroller{mask-image:linear-gradient(90deg,#000 85%,transparent);-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin:0 -16px;padding-inline:16px}
+.lead{flex:none;width:150px;scroll-snap-align:start;text-align:left;display:grid;gap:6px}
+.lead .k{font-size:13px;color:var(--mut);font-weight:700}
+.lead .num{font-family:"Bebas Neue",Impact,sans-serif;font-size:40px;line-height:1}
+.lead .who{display:flex;align-items:center;gap:8px;font-weight:600}
+.lead .who img{width:34px;height:34px}
+.game{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;width:100%;text-align:left;padding:12px 4px;border-bottom:1px solid var(--line)}
+.game:last-child{border-bottom:0}
+.tm{display:flex;align-items:center;gap:8px;font-weight:600}
+.tm.l{color:var(--mut);font-weight:500}
+.sc{font-family:"Bebas Neue",Impact,sans-serif;font-size:26px;line-height:1;text-align:right}
+.sc.l{color:var(--mut)}
+.meta{grid-column:1/-1;font-size:13px;color:var(--mut)}
+.tag{display:inline-block;padding:2px 8px;border-radius:99px;background:var(--pan2);font-size:13px;font-weight:600;color:var(--mut);margin-right:6px}
+#q{width:100%;font-size:16px;padding:12px 14px;border-radius:12px;background:var(--pan);border:1px solid var(--line);color:var(--ink);margin-top:14px}
+.sorts{mask-image:linear-gradient(90deg,#000 85%,transparent);-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);display:flex;gap:8px;overflow-x:auto;margin:10px -16px 4px;padding:0 16px}
+.prof{border-radius:20px;padding:20px 18px 16px;margin-top:14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.prof img.p{width:104px;height:104px;border-radius:50%;object-fit:cover;border:3px solid #ffffff55}
+.prof h1{font-size:44px}
+.prof .sub{font-size:14px;color:#fff;text-shadow:0 1px 2px #0009}
+.badges{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.badge{padding:5px 10px;border-radius:99px;background:#0006;font-size:13px;font-weight:600}
+.badge.g{background:var(--gold);color:#241a00}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tile{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}
+.tile b{display:block;font-family:"Bebas Neue",Impact,sans-serif;font-size:32px;font-weight:400;line-height:1}
+.tile small{font-size:13px;color:var(--mut);font-weight:600}
+.seg{display:inline-flex;background:var(--pan);border:1px solid var(--line);border-radius:99px;padding:3px;margin-bottom:10px}
+.seg button{padding:7px 16px;border-radius:99px;font-size:14px;font-weight:600;color:var(--mut);min-height:44px}
+.seg button.on{background:var(--pan2);color:var(--ink)}
+.bar{margin:10px 0}
+.bar .top{display:flex;justify-content:space-between;font-size:14px}
+.bar .top span{color:var(--mut)}
+.bar .tr{height:10px;border-radius:99px;background:var(--pan2);margin-top:6px;overflow:hidden}
+.bar .tr i{display:block;height:100%;border-radius:99px;background:var(--acc)}
+.box{width:100%;border-collapse:collapse;font-size:14px}
+.box th{font-size:12px;letter-spacing:.04em;color:var(--mut);font-weight:700;text-align:right;padding:6px 3px;border-bottom:1px solid var(--line)}
+.box td{text-align:right;padding:9px 3px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.box th:first-child,.box td:first-child{text-align:left}
+.box td:first-child button{font-weight:600;text-align:left;padding:10px 0;display:block;width:100%}
+.box td.pl{padding:0 3px}
+.box tr.un td{color:var(--mut);font-style:italic}
+.box tr.tot td{font-weight:700;border-bottom:0}
+.scroll{overflow-x:auto}
+.score{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;text-align:center;gap:8px;margin-top:14px}
+.score .side{display:grid;justify-items:center;gap:6px;font-weight:700}
+.score .side img{width:64px;height:64px}
+.score .mid{font-family:"Bebas Neue",Impact,sans-serif;font-size:54px;line-height:1}
+.score .mid small{display:block;font:600 13px Inter,sans-serif;color:var(--mut)}
+.score .mid.tbd{font-size:28px}
+details{margin-top:14px}
+summary{cursor:pointer;font-weight:700;padding:12px 0;min-height:44px}
+ol.pbp{margin:0;padding-left:28px;font-size:14px;color:#d5d8de}
+ol.pbp li{padding:4px 0;border-bottom:1px solid var(--line)}
+.teamgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.tcard{border-radius:16px;padding:14px;text-align:left;display:grid;gap:8px;color:#fff}
+.tcard img.lg{width:54px;height:54px}
+.tcard .rec{font-family:"Bebas Neue",Impact,sans-serif;font-size:34px;line-height:1}
+.mini{display:flex}
+.mini img{width:28px;height:28px;border-radius:50%;object-fit:cover;border:2px solid #0008;margin-right:-6px}
+.trophy{display:flex;gap:12px;align-items:center}
+.trophy img{width:56px;height:56px}
+.empty{color:var(--mut);font-size:14px;padding:10px 4px}
+.foot{color:var(--mut);font-size:13px;text-align:center;margin-top:28px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+  <button class="back" id="back" aria-label="Back">‹</button>
+  <img src="img/glenvar.webp" alt="">
+  <div class="t" id="title">Glenvar Database</div>
+</header>
+<div id="scope"></div>
+<main id="view"><p class="empty">Loading stats…</p></main>
+<nav id="nav">
+  <button data-v="home"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+  <button data-v="players"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Players</button>
+  <button data-v="teams"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/></svg>Teams</button>
+  <button data-v="games"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>Games</button>
+  <button data-v="records"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4h10v4a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6"/></svg>Records</button>
+</nav>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const STATS = [['PTS','Points'],['REB','Rebounds'],['AST','Assists'],['STL','Steals'],['BLK','Blocks']];
+const LBL = {PTS:'Points',REB:'Rebounds',AST:'Assists',STL:'Steals',BLK:'Blocks',TO:'Turnovers',W:'Wins',FG:'Field goal %'};
+const KEYS = ['PTS','REB','AST','STL','BLK','TO','1PM','1PA','2PM','2PA'];
+let D, scope = 'all', sortKey = 'PTS', mode = 'tot', query = '', depth = 0;
+try { scope = localStorage.getItem('gv-scope') || 'all'; } catch (e) {}
+
+const pct = (m, a) => a ? Math.round(100*m/a) + '%' : '–';
+const per = (v, g) => g ? (v/g).toFixed(1) : '0.0';
+const gid = g => slug(g.ev + ' ' + g.lab);
+const GL = l => l === 'FINAL' ? 'Championship' : /^SEMI/.test(l) ? l.replace('SEMI', 'Semifinal') : l.replace(/^G(\d+)$/, 'Game $1');
+const P = id => D.players.find(p => p.id === id);
+const T = t => D.teams[t] || {color:'#555', logo:''};
+const E = name => D.events.find(e => e.name === name);
+const tid = (e, t) => slug(e.id + ' ' + t);
+const isYear = s => /^y\d{4}$/.test(s);
+const inScope = (ev, sc = scope) => sc === 'all' || (isYear(sc) ? E(ev).year === +sc.slice(1) : E(ev).id === sc);
+const scopeEvents = (sc = scope) => D.events.filter(e => inScope(e.name, sc));
+const scopeName = () => scope === 'all' ? 'All-time' : isYear(scope) ? scope.slice(1) : (D.events.find(e => e.id === scope) || {}).name;
+const latest = () => { const s = scopeEvents(); return s[s.length - 1] || D.events[D.events.length - 1]; };
+const findTeam = id => { for (const e of D.events.slice().reverse()) for (const t of Object.keys(e.teams)) if (tid(e, t) === id || slug(t) === id) return [e, t]; return []; };
+
+function lines(sc = scope) {
+  const out = [];
+  for (const g of D.games) {
+    if (!inScope(g.ev, sc)) continue;
+    const e = E(g.ev), side = t => [t, t === g.w ? g.l : g.w, t === g.w ? 'W' : 'L'];
+    if (g.box) for (const [p, b] of Object.entries(g.box)) { const [t, o, res] = side(b.t); out.push({g, e, p, t, o, res, b}); }
+    else for (const t of [g.w, g.l]) for (const p of e.teams[t] || []) { const [, o, res] = side(t); out.push({g, e, p, t, o, res, b: null}); }
+  }
+  return out;
+}
+function totals(sc = scope, keep) {
+  const m = {};
+  for (const l of lines(sc)) {
+    if (keep && !keep(l)) continue;
+    const x = m[l.p] ||= {p: l.p, G: 0, GP: 0, W: 0, L: 0, t: '', ...Object.fromEntries(KEYS.map(k => [k, 0]))};
+    x[l.res]++; x.G++; x.t = l.t;
+    if (l.b) { x.GP++; for (const k of KEYS) x[k] += l.b[k]; }
+  }
+  for (const x of Object.values(m)) { x.FGM = x['1PM'] + x['2PM']; x.FGA = x['1PA'] + x['2PA']; x.FG = x.FGA ? x.FGM/x.FGA : 0; }
+  return m;
+}
+const val = (x, k, m = mode) => k === 'FG' ? (x.FGA >= 15 ? x.FG : -1) : m === 'avg' && k !== 'W' ? (x.GP ? x[k]/x.GP : 0) : x[k];
+const show = (x, k, m = mode) => k === 'FG' ? (x.FGA >= 15 ? pct(x.FGM, x.FGA) : '–') : m === 'avg' && k !== 'W' ? per(x[k], x.GP) : x[k];
+const byName = (a, b) => P(a.p).name.localeCompare(P(b.p).name);
+const ranked = (sc, k, m = mode) => Object.values(totals(sc)).filter(x => x.GP && (k !== 'FG' || x.FGA >= 15)).sort((a, b) => val(b, k, m) - val(a, k, m) || byName(a, b));
+const face = (p, cls = 'face') => p && p.photo ? `<img class="${cls}" src="${esc(p.photo)}" alt="" loading="lazy">` : `<span class="${cls}"></span>`;
+const logo = (t, cls = 'logo', named) => `<img class="${cls}" src="${esc(T(t).logo)}" alt="${named ? '' : esc(t)}">`;
+
+function standings(e) {
+  const r = Object.fromEntries(Object.keys(e.teams).map(t => [t, {t, W: 0, L: 0, PD: 0}]));
+  for (const g of D.games) if (g.ev === e.name) {
+    r[g.w].W++; r[g.l].L++;
+    if (g.ws != null) { r[g.w].PD += g.ws - g.ls; r[g.l].PD -= g.ws - g.ls; }
+  }
+  return Object.values(r).sort((a, b) => (b.t === e.champion) - (a.t === e.champion) || b.W - a.W || a.L - b.L || b.PD - a.PD);
+}
+function scopeBar(on) {
+  const s = $('#scope');
+  if (!on || D.events.length < 2) { s.innerHTML = ''; return; }
+  const yrs = [...new Set(D.events.map(e => e.year))].sort((a, b) => b - a);
+  const opt = (v, n) => `<option value="${esc(v)}"${v === scope ? ' selected' : ''}>${esc(n)}</option>`;
+  s.innerHTML = `<label class="pick"><span>Showing</span><select id="sc">${opt('all', 'All-time')}
+    ${yrs.length > 1 ? `<optgroup label="By year">${yrs.map(y => opt('y' + y, String(y))).join('')}</optgroup>` : ''}
+    <optgroup label="${D.events.some(e => e.kind !== 'Tournament') ? 'Tournaments & seasons' : 'Tournaments'}">${D.events.slice().reverse().map(e => opt(e.id, e.name)).join('')}</optgroup></select></label>`;
+}
+const evNote = () => scopeEvents().filter(e => e.note).slice(-1).map(e => `<div class="note">${esc(e.note)}</div>`).join('');
+const rulesLine = e => `<div class="rules"><span><b>${esc(e.format)}</b></span>${e.rules.map(r => `<span>${esc(r)}</span>`).join('')}</div>`;
+const modeSeg = () => `<div class="seg"><button data-mode="tot" aria-pressed="${mode==='tot'}" class="${mode==='tot'?'on':''}">Totals</button><button data-mode="avg" aria-pressed="${mode==='avg'}" class="${mode==='avg'?'on':''}">Per game</button></div>`;
+const evTag = g => scopeEvents().length > 1 ? ' · ' + esc(g.ev) : '';
+
+function gameRow(g) {
+  const s = (v, win) => v == null ? (win ? 'W' : '') : v;
+  return `<button class="game${g.lab === 'FINAL' ? ' champ' : ''}" data-go="game-${gid(g)}">
+    <span class="tm">${logo(g.w, 'logo', true)}${esc(g.w)}</span><span class="sc">${s(g.ws, 1)}</span>
+    <span class="tm l">${logo(g.l, 'logo', true)}${esc(g.l)}</span><span class="sc l">${s(g.ls)}</span>
+    <span class="meta">${esc(GL(g.lab))}${g.time ? ' · ' + esc(g.time) : ''}${evTag(g)}${g.ws == null ? ' · Final score TBD' : ''}${g.box ? '' : ' · No stats yet'}</span></button>`;
+}
+function teamGrid(e) {
+  return `<div class="teamgrid">${standings(e).map(s => { const t = s.t; return `<button class="tcard" style="background:linear-gradient(160deg,${T(t).color},#0d0f13)" data-go="team-${tid(e, t)}">
+    ${logo(t, 'lg')}<h3>${esc(t)}</h3><span class="rec">${s.W}-${s.L}</span>
+    <span class="mini">${e.teams[t].map(id => face(P(id), '')).join('')}</span>${t === e.champion ? '<span class="badge g">🏆 Champions</span>' : ''}</button>`; }).join('')}</div>`;
+}
+
+const V = {
+home() {
+  const e = latest(), champ = e.champion, c = T(champ).color;
+  let h = champ ? `<div class="hero" style="background:linear-gradient(135deg,${c},${c}99 60%,#0d0f13)">
+    <img class="big" src="${esc(T(champ).logo)}" alt="">
+    <div class="lbl">${esc(e.name)} champions</div><h1>${esc(champ)}</h1>
+    <div class="faces">${e.teams[champ].map(id => { const p = P(id); return `<button data-go="player-${slug(id)}">${face(p)}${esc(p.name)}</button>`; }).join('')}</div></div>`
+    : `<div class="hero" style="background:linear-gradient(135deg,#2a3140,#0d0f13)"><div class="lbl">${esc(e.kind)} in progress</div><h1>${esc(e.name)}</h1></div>
+       <h2>Standings</h2><div class="card">${standings(e).map((s, i) => `<button class="row" data-go="team-${tid(e, s.t)}"><span class="rk">${i+1}</span>${logo(s.t, 'logo', true)}<span class="n"><b>${esc(s.t)}</b></span><span class="v">${s.W}-${s.L}</span></button>`).join('')}</div>`;
+  h += rulesLine(e) + evNote();
+  h += `<h2>Leaders</h2><div class="scroller">`;
+  for (const [k, n] of STATS) {
+    const r = ranked(scope, k, 'tot')[0]; if (!r) continue; const p = P(r.p);
+    h += `<button class="card lead" data-go="player-${slug(p.id)}"><span class="k">${n}</span><span class="num">${show(r, k, 'tot')}</span><span class="who">${face(p)}${esc(p.name)}</span></button>`;
+  }
+  const gs = D.games.filter(g => inScope(g.ev)).reverse();
+  h += `<button class="card lead" data-go="records" style="justify-items:center;align-content:center"><span class="k">See all</span><span class="num">›</span></button></div>
+    <h2>Latest games</h2><div class="card">${gs.slice(0, 10).map(gameRow).join('')}${gs.length > 10 ? `<button class="row more" data-go="games">All ${gs.length} games ›</button>` : ''}</div>`;
+  return h + `<p class="foot">Updated ${esc(D.updated)} · Every number comes from the play-by-play logs</p>`;
+},
+players() {
+  const keys = [...STATS, ['TO','Turnovers'], ['FG','FG %'], ['W','Wins']];
+  const list = Object.values(totals(scope)).sort((a, b) => val(b, sortKey) - val(a, sortKey) || byName(a, b));
+  return `<input id="q" type="search" placeholder="Search players" value="${esc(query)}" autocomplete="off">
+    <div class="sorts">${keys.map(([k, n]) => `<button class="chip${k === sortKey ? ' on' : ''}" aria-pressed="${k === sortKey}" data-sort="${k}">${n}</button>`).join('')}</div>
+    ${modeSeg()}
+    <div class="card" id="plist">${list.map((x, i) => { const p = P(x.p);
+      return `<button class="row" data-go="player-${slug(p.id)}" data-name="${esc((p.name + ' ' + p.full + ' ' + p.nick).toLowerCase())}">
+      <span class="rk">${i+1}</span>${face(p)}<span class="n"><b>${esc(p.name)}</b><small>${esc(x.t)} · ${x.G} games</small></span>
+      <span class="v">${show(x, sortKey)}<small>${esc(sortKey === 'FG' ? 'FG % (15+ shots)' : LBL[sortKey] || sortKey)}</small></span></button>`; }).join('')}<p class="empty" id="noq" hidden>No players match that search.</p></div>`;
+},
+player(id) {
+  const p = D.players.find(p => slug(p.id) === id); if (!p) return '<p class="empty">Player not found.</p>';
+  const x = totals(scope)[p.id] || {G:0,GP:0,W:0,L:0,FGM:0,FGA:0,...Object.fromEntries(KEYS.map(k => [k, 0]))};
+  const mine = D.events.filter(e => Object.entries(e.teams).some(([, r]) => r.includes(p.id)) || lines(e.id).some(l => l.p === p.id));
+  const lastE = mine[mine.length - 1], lastT = lastE && (Object.keys(lastE.teams).find(t => lastE.teams[t].includes(p.id)) || p.team);
+  const c = T(lastT || p.team).color;
+  const held = records(scope).filter(r => r.holders.includes(p.id));
+  const badges = [...p.titles.map(t => `<span class="badge g">🏆 ${esc(t)} champ</span>`), ...p.mvps.map(t => `<span class="badge g">MVP ${esc(t)}</span>`),
+    held.length ? `<button class="badge" data-go="records">${held.length} league record${held.length > 1 ? 's' : ''} ›</button>` : ''].join('');
+  const info = [p.full !== p.name ? p.full : '', p.nick ? `“${p.nick}”` : '', p.how, [p.ht, p.wt].filter(Boolean).join(' · ')].filter(Boolean).map(esc).join('<br>');
+  const t = k => `<div class="tile"><b>${show(x, k)}</b><small>${k}</small></div>`;
+  const bar = (n, m, a) => `<div class="bar"><div class="top"><b>${n}</b><span>${m}/${a} · ${pct(m, a)}</span></div><div class="tr"><i style="width:${a ? Math.round(100*m/a) : 0}%"></i></div></div>`;
+  const log = lines(scope).filter(l => l.p === p.id);
+  const split = mine.filter(e => inScope(e.name)).slice().reverse().map(e => { const y = totals(e.id)[p.id]; if (!y) return '';
+    return `<tr><td class="pl"><button data-go="team-${tid(e, y.t)}">${esc(e.name)}<small>${esc(y.t)} · ${esc(e.format)}</small></button></td><td>${y.G}</td><td>${y.W}-${y.L}</td>${['PTS','REB','AST'].map(k => `<td>${y.GP ? show(y, k) : '–'}</td>`).join('')}</tr>`; }).join('');
+  return `<div class="prof" style="background:linear-gradient(135deg,${c},${c}88 55%,#0d0f13)">${face(p, 'p')}
+    <div><h1>${esc(p.name)}</h1><div class="sub">${info}</div></div>
+    <div class="badges">${lastE ? `<button class="badge" data-go="team-${tid(lastE, lastT)}">${esc(lastT)} ›</button>` : ''}${badges}</div></div>
+    <h2>Stats <small class="fmt">${esc(scopeName())}</small></h2>${modeSeg()}
+    <div class="tiles"><div class="tile"><b>${x.G}</b><small>GAMES</small></div><div class="tile"><b>${x.W}-${x.L}</b><small>RECORD</small></div>${['PTS','REB','AST','STL','BLK','TO'].map(t).join('')}</div>${x.GP < x.G ? `<p class="empty">Stats from ${x.GP} of ${x.G} games. The rest aren't logged yet.</p>` : ''}
+    <h2>Shooting</h2><div class="card">${bar('All shots', x.FGM, x.FGA)}${bar('1-pointers (inside the arc)', x['1PM'], x['1PA'])}${bar('2-pointers (outside)', x['2PM'], x['2PA'])}</div>
+    <h2>By tournament</h2><div class="card scroll"><table class="box"><thead><tr><th>Tournament</th><th>G</th><th>W-L</th><th>PTS</th><th>REB</th><th>AST</th></tr></thead><tbody>${split}</tbody></table></div>
+    <h2>Game log</h2><div class="card">${log.length ? log.slice().reverse().map(l => { const my = l.res === 'W' ? l.g.ws : l.g.ls, th = l.res === 'W' ? l.g.ls : l.g.ws;
+      return `<button class="row" data-go="game-${gid(l.g)}">${logo(l.o, 'logo', true)}
+      <span class="n"><b><span class="${l.res === 'W' ? 'w' : 'l2'}">${l.res}</span>${my != null ? ` ${my}-${th}` : ''} vs ${esc(l.o)}</b><small>${esc(GL(l.g.lab))}${evTag(l.g)}</small></span>
+      <span class="v stat">${l.b ? `${l.b.PTS} pts · ${l.b.REB} reb · ${l.b.AST} ast` : '<small>No stats yet</small>'}</span></button>`; }).join('') : '<p class="empty">No games.</p>'}</div>`;
+},
+teams() {
+  const evs = scopeEvents().slice().reverse();
+  return evs.map(e => `<h2>${esc(e.name)} <small class="fmt">${esc(e.format)}${e.kind !== 'Tournament' ? ' · ' + esc(e.kind) : ''}</small></h2>${teamGrid(e)}`).join('')
+    + (evs.length > 1 ? '<p class="foot">Teams are re-drafted every tournament, so each one has its own teams.</p>' : '');
+},
+team(id) {
+  const [e, t] = findTeam(id); if (!e) return '<p class="empty">Team not found.</p>';
+  const tot = totals(e.id, l => l.t === t);
+  const gs = D.games.filter(g => g.ev === e.name && (g.w === t || g.l === t));
+  const W = gs.filter(g => g.w === t).length;
+  const roster = [...new Set([...e.teams[t], ...Object.keys(tot)])];
+  return `<div class="hero" style="background:linear-gradient(135deg,${T(t).color},#0d0f13)"><img class="big" src="${esc(T(t).logo)}" alt="">
+    <div class="lbl">${esc(e.name)} · ${esc(e.format)}</div><h1>${esc(t)}</h1><div class="lbl">${W}-${gs.length - W}${t === e.champion ? ' · 🏆 Champions' : ''}</div></div>
+    <h2>Roster</h2>${modeSeg()}<div class="card scroll"><table class="box"><thead><tr><th>Player</th><th>G</th><th>PTS</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th></tr></thead><tbody>
+    ${roster.map(id => { const x = tot[id] || {}; const p = P(id); const sub = !e.teams[t].includes(id);
+      return `<tr><td class="pl"><button data-go="player-${slug(id)}">${esc(p.name)}${sub ? '<small>Sub</small>' : ''}</button></td><td>${x.G||0}</td>${['PTS','REB','AST','STL','BLK'].map(k => `<td>${x.GP ? show(x, k) : 0}</td>`).join('')}</tr>`; }).join('')}
+    </tbody></table></div><h2>Games</h2><div class="card">${gs.slice().reverse().map(gameRow).join('')}</div>`;
+},
+games() {
+  return scopeEvents().slice().reverse().map(e => `<h2>${esc(e.name)} <small class="fmt">${esc(e.format)}</small></h2>
+    <div class="card">${D.games.filter(g => g.ev === e.name).slice().reverse().map(gameRow).join('')}</div>`).join('');
+},
+game(id) {
+  const g = D.games.find(g => gid(g) === id); if (!g) return '<p class="empty">Game not found.</p>';
+  const e = E(g.ev);
+  const box = t => { const ps = Object.keys(g.box).filter(p => g.box[p].t === t); const sum = k => ps.reduce((a, p) => a + g.box[p][k], 0); const sc = t === g.w ? g.ws : g.ls;
+    return `<h3 style="margin-top:18px;display:flex;gap:8px;align-items:center">${logo(t)}${esc(t)}</h3><div class="scroll"><table class="box">
+    <thead><tr><th>Player</th><th>PTS</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th><th>TO</th><th>FG</th></tr></thead><tbody>
+    ${ps.map(p => { const b = g.box[p]; const sub = !(e.teams[t] || []).includes(p); return `<tr><td class="pl"><button data-go="player-${slug(p)}">${esc(P(p).name)}${sub ? '<small>Sub</small>' : ''}</button></td><td><b>${b.PTS}</b></td><td>${b.REB}</td><td>${b.AST}</td><td>${b.STL}</td><td>${b.BLK}</td><td>${b.TO}</td><td>${b['1PM']+b['2PM']}/${b['1PA']+b['2PA']}</td></tr>`; }).join('')}
+    ${sc > sum('PTS') ? `<tr class="un"><td>Not credited yet</td><td>+${sc - sum('PTS')}</td><td colspan="6"></td></tr>` : ''}
+    <tr class="tot"><td>Total</td><td>${sc ?? sum('PTS')}</td><td>${sum('REB')}</td><td>${sum('AST')}</td><td>${sum('STL')}</td><td>${sum('BLK')}</td><td>${sum('TO')}</td><td></td></tr></tbody></table></div>`; };
+  return `<div class="score"><button class="side" data-go="team-${tid(e, g.w)}">${logo(g.w)}${esc(g.w)}</button>
+    <div class="mid${g.ws == null ? ' tbd' : ''}">${g.ws == null ? `${esc(g.w)} won` : `${g.ws}–${g.ls}`}<small>${g.ws == null ? 'Final score TBD · ' : 'Final · '}${esc(GL(g.lab))}${g.time ? ' · ' + esc(g.time) : ''}<br>${esc(e.name)} · ${esc(e.format)}</small></div>
+    <button class="side" data-go="team-${tid(e, g.l)}" style="color:var(--mut)">${logo(g.l)}${esc(g.l)}</button></div>
+    ${g.note ? `<div class="note">${esc(g.note)}</div>` : ''}
+    <div style="margin-top:12px">${/Done|Uploaded/.test(g.film) ? '<span class="tag">On film ✓</span>' : ''}${g.refs ? `<span class="tag">Reffed by the ${esc(g.refs)}</span>` : ''}</div>
+    ${g.box ? box(g.w) + box(g.l) : '<p class="empty">No stats logged for this game yet.</p>'}
+    ${g.plays.length ? `<details><summary>Play-by-play (${g.plays.length} plays)</summary><ol class="pbp">${g.plays.map(x => `<li>${esc(x)}</li>`).join('')}</ol></details>` : ''}`;
+},
+records() {
+  let h = `<h2>Trophy room</h2><div class="card">${scopeEvents().slice().reverse().map(x => x.champion ? `<button class="row trophy" data-go="team-${tid(x, x.champion)}">${logo(x.champion, '')}
+    <span class="n"><b>${esc(x.champion)}</b><small>${esc(x.name)} champions · ${esc(x.format)} · beat the ${esc(x.runner_up)}${x.mvp ? ' · MVP ' + esc(x.mvp) : ' · MVP to be announced'}</small></span></button>`
+    : `<div class="row"><span class="n"><b>${esc(x.name)}</b><small>In progress</small></span></div>`).join('')}</div>`;
+  h += evNote() + `<h2>Record holders <small class="fmt">${esc(scopeName())}</small></h2><div class="card">${records(scope).map(r => `<div class="row"><span class="n"><b>${esc(r.name)}</b><small>${r.holders.map(id => esc(P(id).name)).join(', ')}${r.ctx ? ' · ' + esc(r.ctx) : ''}</small></span><span class="v">${esc(r.v)}</span></div>`).join('')}</div>`;
+  h += `<h2>Top 5</h2>`;
+  for (const [k, n] of [...STATS, ['FG', 'Field goal % (15+ shots)']]) {
+    const r = ranked(scope, k, 'tot').slice(0, 5);
+    h += `<h3 style="margin:16px 0 6px">${n}</h3><div class="card">${r.map((x, i) => { const p = P(x.p); return `<button class="row" data-go="player-${slug(p.id)}"><span class="rk">${i+1}</span>${face(p)}<span class="n"><b>${esc(p.name)}</b><small>${esc(x.t)}</small></span><span class="v">${show(x, k, 'tot')}</span></button>`; }).join('')}</div>`;
+  }
+  return h;
+}
+};
+function records(sc) {
+  const tot = Object.values(totals(sc)).filter(x => x.GP), out = [];
+  const span = sc === 'all' ? 'career' : isYear(sc) ? sc.slice(1) : 'tournament';
+  for (const [k, n] of [...STATS, ['W','Wins']]) {
+    const best = Math.max(...tot.map(x => x[k])); if (!(best > 0)) continue;
+    out.push({name: `Most ${n.toLowerCase()}, ${span}`, v: best, holders: tot.filter(x => x[k] === best).map(x => x.p)});
+  }
+  const evs = scopeEvents(sc);
+  if (evs.length > 1) for (const [k, n] of STATS) {
+    const all = evs.flatMap(e => Object.values(totals(e.id)).map(x => ({x, e})));
+    const best = Math.max(...all.map(a => a.x[k])); if (!(best > 0)) continue;
+    const who = all.filter(a => a.x[k] === best);
+    out.push({name: `Most ${n.toLowerCase()}, one tournament`, v: best, holders: [...new Set(who.map(a => a.x.p))], ctx: who.length === 1 ? who[0].e.name : ''});
+  }
+  const ls = lines(sc).filter(l => l.b);
+  for (const [k, n] of STATS) {
+    const best = Math.max(...ls.map(l => l.b[k])); if (!(best > 0)) continue;
+    const who = ls.filter(l => l.b[k] === best);
+    out.push({name: `Most ${n.toLowerCase()}, one game`, v: best, holders: [...new Set(who.map(l => l.p))], ctx: who.length === 1 ? `${GL(who[0].g.lab)} vs ${who[0].o}${evs.length > 1 ? ' · ' + who[0].g.ev : ''}` : ''});
+  }
+  return out;
+}
+
+const TOP = ['home', 'players', 'teams', 'games', 'records'];
+const NAMES = {home: 'Glenvar Database', players: 'Players', teams: 'Teams', games: 'Games', records: 'Records'};
+function render() {
+  const h = location.hash.slice(1) || 'home';
+  const [kind, ...rest] = h.split('-'); const arg = rest.join('-');
+  const top = TOP.includes(h) ? h : null;
+  const base = top || ({player: 'players', team: 'teams', game: 'games'})[kind] || 'home';
+  let html;
+  try { html = top ? V[top]() : V[kind] ? V[kind](arg) : V.home(); } catch (err) { html = `<p class="empty">Something went wrong: ${esc(err.message)}</p>`; }
+  $('#view').innerHTML = html;
+  const pl = kind === 'player' && D.players.find(p => slug(p.id) === arg), tm = kind === 'team' && findTeam(arg)[1], gm = kind === 'game' && D.games.find(g => gid(g) === arg);
+  $('#title').textContent = top ? NAMES[top] : pl ? pl.name : tm ? tm : gm ? GL(gm.lab) : 'Glenvar Database';
+  $('#back').classList.toggle('on', !top && h !== 'home');
+  scopeBar(kind !== 'game' && kind !== 'team');
+  document.querySelectorAll('#nav button').forEach(b => { b.classList.toggle('on', b.dataset.v === base); b.toggleAttribute('aria-current', b.dataset.v === base); });
+  window._base = base;
+  const q = $('#q'); if (q) filter(q.value);
+}
+function filter(v) {
+  query = v; const s = v.trim().toLowerCase();
+  let n = 0; document.querySelectorAll('#plist .row').forEach(r => { const on = !s || r.dataset.name.includes(s); r.style.display = on ? '' : 'none'; if (on) r.querySelector('.rk').textContent = ++n; });
+  const e = document.getElementById('noq'); if (e) e.hidden = n > 0;
+}
+function go(h) { if (location.hash.slice(1) === h) render(); else { depth++; location.hash = h; } window.scrollTo(0, 0); }
+
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if (!b) return;
+  if (b.dataset.go) go(b.dataset.go);
+  else if (b.dataset.v) go(b.dataset.v);
+  else if (b.dataset.sort) { sortKey = b.dataset.sort; render(); }
+  else if (b.dataset.mode) { mode = b.dataset.mode; render(); }
+  else if (b.id === 'back') { if (depth > 0) { depth--; history.back(); } else go(window._base || 'home'); }
+});
+document.addEventListener('change', ev => { if (ev.target.id === 'sc') { scope = ev.target.value; try { localStorage.setItem('gv-scope', scope); } catch (e) {} render(); } });
+document.addEventListener('input', ev => { if (ev.target.id === 'q') filter(ev.target.value); });
+addEventListener('hashchange', render);
+
+fetch('data.json').then(r => r.json()).then(d => {
+  D = d;
+  const ok = scope === 'all' || (isYear(scope) && D.events.some(e => 'y' + e.year === scope)) || D.events.some(e => e.id === scope);
+  if (!ok || D.events.length < 2) scope = 'all';
+  render();
+}).catch(err => { $('#view').innerHTML = `<p class="empty">Couldn't load the stats (${esc(err.message)}).</p>`; });
+}
+</script>
+</body>
+</html>
