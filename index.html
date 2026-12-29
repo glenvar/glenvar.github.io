@@ -367,7 +367,7 @@ game(id) {
   return `<div class="score"><button class="side" data-go="team-${tid(e, g.w)}">${logo(g.w)}${esc(g.w)}</button>
     <div class="mid${g.ws == null ? ' tbd' : ''}">${g.ws == null ? `${esc(g.w)} won` : `${g.ws}–${g.ls}`}<small>${g.ws == null ? 'Final score TBD · ' : 'Final · '}${esc(GL(g.lab))}${g.time ? ' · ' + esc(g.time) : ''}<br>${esc(e.name)} · ${esc(e.format)}</small></div>
     <button class="side" data-go="team-${tid(e, g.l)}" style="color:var(--mut)">${logo(g.l)}${esc(g.l)}</button></div>
-    ${g.video ? `<div class="film"><a class="ep" href="${yt(g.video)}" target="_blank" rel="noopener"><span class="th"><img src="${thumb(g.video)}" alt=""></span><span><b>Watch the game</b><small>Full game film</small></span></a></div>` : ''}
+    ${g.video ? `<div class="film"><a class="ep" href="${yt(g.video)}" target="_blank" rel="noopener"><span class="th"><img src="${thumb(g.video)}" alt=""></span><span><b>Watch the game</b><small>${/Partial/.test(g.film) ? 'Part of the game' : 'Game film'}</small></span></a></div>` : ''}
     ${g.note ? `<div class="note">${esc(g.note)}</div>` : ''}
     <div style="margin-top:12px">${/Done|Uploaded/.test(g.film) ? '<span class="tag">On film ✓</span>' : ''}${g.refs ? `<span class="tag">Reffed by the ${esc(g.refs)}</span>` : ''}</div>
     ${g.box ? box(g.w) + box(g.l) : '<p class="empty">No stats logged for this game yet.</p>'}
