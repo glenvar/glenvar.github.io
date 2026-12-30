@@ -17,6 +17,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0b1626;--pan:#15243a;--pan2:#20334f;--line:#2a3f5e;--ink:#f3f4f6;--mut:#a5b4c9;--acc:#f58426;--gold:#f2c14e;--good:#f3f4f6;--bad:#a5b4c9}
+/* tournament colors: 60% background, 30% panel, 10% accent. One loud color per page (assets/style/color_trios.md) */
+[data-theme=xmas]{--bg:#0a2118;--pan:#17402f;--pan2:#21543f;--line:#2d6850;--ink:#f3f1ec;--mut:#bcd2c6;--acc:#ff5f55;--gold:#ff5f55;--good:#f3f1ec;--bad:#bcd2c6;--wire:#2d6850}
+[data-theme=madness]{--bg:#010101;--pan:#1b1d21;--pan2:#2a2d33;--line:#363a41;--ink:#fff;--mut:#cbcfd5;--acc:#2b9dd3;--gold:#2b9dd3;--good:#fff;--bad:#cbcfd5;--wire:#0151a6}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -171,6 +174,15 @@ nav button.on svg{background:color-mix(in srgb,var(--acc) 18%,transparent)}
 .vadd{position:relative;display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:14px;border:1.5px dashed var(--line);border-radius:14px;font-weight:700;font-size:16px}.vadd select,.mp select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}.vadd:focus-within,.mp .pk:focus-within{outline:2px solid var(--acc);outline-offset:2px}
 .multi{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px;text-align:center}.mhead{margin-top:18px;padding:0 10px}.mp .pk{position:relative;display:block;border-radius:14px}.mp .p{width:100%;max-width:84px;aspect-ratio:1;height:auto;border-radius:50%;object-fit:cover;background:var(--pan2);display:block;margin:0 auto 6px}.mp .nm{display:block;font:400 22px/1.1 "Bebas Neue",Impact,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mp small{display:block;font-size:13px;color:var(--mut)}.mp .rm{width:100%;min-height:40px;background:none;border:0;color:var(--mut);font-size:20px}
 .mrow{padding:8px 0}.mrow+.mrow{border-top:1px solid var(--line)}.mrow p{margin:0 0 2px;text-align:center;font-size:13px;font-weight:600;color:var(--mut)}.mrow b{font:400 28px/1 "Bebas Neue",Impact,sans-serif}.mrow b.on{color:var(--acc)}.mnames{position:sticky;top:var(--hh,60px);z-index:2;background:var(--pan);padding:8px 0;border-bottom:1px solid var(--line)}.mnames span{font:400 18px/1 "Bebas Neue",Impact,sans-serif;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mcard{overflow:visible;margin-top:12px;padding-left:10px;padding-right:10px}
+.ini{display:grid;place-items:center;font:400 22px/1 "Bebas Neue",Impact,sans-serif;color:var(--ink);background:var(--pan2);overflow:hidden}.mini .ini{width:28px;height:28px;border-radius:50%;font-size:14px;margin-right:-6px;border:2px solid #0008}.p.ini{font-size:40px}.prof .p.ini{width:104px;height:104px;border-radius:50%;border:3px solid #ffffff55}.hero .faces .ini{width:58px;height:58px;border:2px solid #fff6}.lead .who .ini{width:34px;height:34px;font-size:16px}.logo.ini,.lg.ini{border-radius:50%;color:#fff}.logo.ini{font-size:15px}.lg.ini{width:52px;height:52px}
+.rook{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:99px;background:var(--acc);color:#0b1626;font:700 12px/1.5 Inter,sans-serif;vertical-align:middle;text-shadow:none}
+.evh{display:flex;align-items:center;gap:14px;background:var(--pan)}.evh img{width:96px;height:96px;object-fit:contain;flex:none}.evh img.ev{mix-blend-mode:lighten;transform:scale(1.15)}.evh h1{margin:2px 0 4px;font-size:38px;color:var(--acc);text-shadow:none}.evh .lbl{text-shadow:none;color:var(--mut)}
+.nextb{display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin-top:14px;border-radius:16px;padding:14px 16px;background:#010101;border:1px solid #0151a6;color:#fff}.nextb b{display:block;font:400 26px/1.05 "Bebas Neue",Impact,sans-serif}.nextb small{color:#cbcfd5;font-size:14px}.nextb .num{font:400 50px/1 "Bebas Neue",Impact,sans-serif;color:#2b9dd3}.nextb .go{margin-left:auto;font-size:24px;color:#2b9dd3}
+.brk{display:flex;align-items:stretch;margin-top:4px}.brk .rd{flex:1 1 0;display:flex;flex-direction:column;justify-content:space-around;gap:14px}.brk .rl{font-size:13px;font-weight:700;color:var(--mut);margin:0 0 6px;text-align:center}.brk .ln{flex:none;width:18px;display:flex;flex-direction:column}.brk .ln i{flex:1}.brk .ln i:nth-child(2){border:2px solid var(--wire,var(--line));border-left:0;border-radius:0 10px 10px 0;flex:2}
+.bm{display:block;width:100%;text-align:left;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:4px 10px}.bm.fin{border-color:var(--gold)}.bm .t{display:flex;align-items:center;gap:8px;min-height:38px;font-weight:700;font-size:15px}.bm .t+.t{border-top:1px solid var(--line)}.bm .t .logo{width:24px;height:24px}.bm .t span.nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bm .t em{font:400 24px/1 "Bebas Neue",Impact,sans-serif}.bm .t.lo{color:var(--mut)}.bm .t.tb{color:var(--mut);font-weight:600}
+.live{display:inline-flex;align-items:center;gap:6px;color:var(--acc);font-weight:800;font-size:13px}.live:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--acc);animation:pu 1.4s infinite}@keyframes pu{50%{opacity:.3}}@media (prefers-reduced-motion:reduce){.live:before{animation:none}}
+.lg2{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 4px;border-bottom:1px solid var(--line);font-weight:700}.lg2:last-child{border:0}.lg2 em{font:400 28px/1 "Bebas Neue",Impact,sans-serif}.lg2 small{grid-column:1/-1;font-size:13px;color:var(--mut)}
+.why{font-size:14px!important;line-height:1.4;white-space:normal!important}.pk1{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pk1 button{background:var(--pan);border:1px solid var(--line);border-top:3px solid var(--tc);border-radius:14px;padding:10px 6px;display:grid;justify-items:center;gap:4px;font-weight:700;font-size:15px}.pk1 small{font-size:13px;color:var(--mut);font-weight:600}
 .edge{text-align:center;margin:14px 0 0;font-size:16px}
 .vsr{padding:10px 0}.vsr .top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}.vsr .top b{font:400 30px/1 "Bebas Neue",Impact,sans-serif}.vsr .top b:last-child{text-align:right}.vsr .top span{font-size:14px;color:var(--mut);font-weight:600}.vsr b.on{color:var(--acc)}
 .vsb{position:relative;height:8px;border-radius:99px;background:var(--pan2);margin-top:6px;overflow:hidden}.vsb i{position:absolute;right:50%;top:0;bottom:0;background:#5a6f8f}.vsb i.r{right:auto;left:50%}.vsb i.on{background:var(--acc)}
@@ -203,13 +215,16 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const STATS = [['FP','Fantasy points'],['PTS','Points'],['REB','Rebounds'],['AST','Assists'],['STL','Steals'],['BLK','Blocks']];
-const LBL = {FP:'Fantasy points',PTS:'Points',REB:'Rebounds',AST:'Assists',STL:'Steals',BLK:'Blocks',TO:'Turnovers',W:'Wins',FG:'Field goal %'};
+const LBL = {FP:'Fantasy points',PTS:'Points',REB:'Rebounds',AST:'Assists',STL:'Steals',BLK:'Blocks',TO:'Turnovers',W:'Wins',FG:'Field goal %',IN:'Inside %',OUT:'Outside %'};
+const PCT = {FG:['FGM','FGA',15,'FG %'], IN:['1PM','1PA',10,'Inside %'], OUT:['2PM','2PA',10,'Outside %']};   // made, tried, shots needed to be ranked. Inside = 1-pointers, outside = 2-pointers.
+const PCTS = Object.entries(PCT).map(([k, v]) => [k, v[3]]);
+const SPLIT = ['Inside %', 'Outside %'];   // shown in compare but not counted as categories, so shooting isn't counted three times
 // Fantasy points: standard fantasy basketball weights, with points doubled because a normal basket here is worth 1, not 2.
 const FPW = {PTS:2,REB:1.2,AST:1.5,STL:3,BLK:3,TO:-1};
 const r1 = n => Math.round(n*10)/10;
 const fpOf = b => r1(Object.entries(FPW).reduce((a, [k, w]) => a + w*b[k], 0) - 0.5*(b['1PA'] + b['2PA'] - b['1PM'] - b['2PM']));   // a miss costs 0.5, so FG% counts
 const KEYS = ['FP','PTS','REB','AST','STL','BLK','TO','1PM','1PA','2PM','2PA'];
-let D, scope = 'all', sortKey = 'FP', mode = 'tot', query = '', depth = 0;
+let D, LIVE = {}, scope = 'all', sortKey = 'FP', mode = 'avg', query = '', depth = 0;
 try { scope = localStorage.getItem('gv-scope') || 'all'; } catch (e) {}
 
 const pct = (m, a) => a ? Math.round(100*m/a) + '%' : '–';
@@ -248,12 +263,40 @@ function totals(sc = scope, keep) {
   for (const x of Object.values(m)) { x.FGM = x['1PM'] + x['2PM']; x.FGA = x['1PA'] + x['2PA']; x.FG = x.FGA ? x.FGM/x.FGA : 0; x.FP = r1(x.FP); }
   return m;
 }
-const val = (x, k, m = mode) => k === 'FG' ? (x.FGA >= 15 ? x.FG : -1) : m === 'avg' && k !== 'W' ? (x.GP ? x[k]/x.GP : 0) : x[k];
-const show = (x, k, m = mode) => k === 'FG' ? (x.FGA >= 15 ? pct(x.FGM, x.FGA) : '–') : m === 'avg' && k !== 'W' ? per(x[k], x.GP) : x[k];
+const enough = (x, k) => !PCT[k] || x[PCT[k][1]] >= PCT[k][2];
+const rate = (x, k) => x[PCT[k][1]] ? x[PCT[k][0]]/x[PCT[k][1]] : 0;
+const val = (x, k, m = mode) => PCT[k] ? (enough(x, k) ? rate(x, k) : -1) : m === 'avg' && k !== 'W' ? (x.GP ? x[k]/x.GP : 0) : x[k];
+const show = (x, k, m = mode) => PCT[k] ? (enough(x, k) ? pct(x[PCT[k][0]], x[PCT[k][1]]) : '–') : m === 'avg' && k !== 'W' ? per(x[k], x.GP) : x[k];
 const byName = (a, b) => P(a.p).name.localeCompare(P(b.p).name);
-const ranked = (sc, k, m = mode) => Object.values(totals(sc)).filter(x => x.GP && (k !== 'FG' || x.FGA >= 15)).sort((a, b) => val(b, k, m) - val(a, k, m) || byName(a, b));
-const face = (p, cls = 'face') => p && p.photo ? `<img class="${cls}" src="${esc(p.photo)}" alt="" loading="lazy">` : `<span class="${cls}"></span>`;
-const logo = (t, cls = 'logo', named) => `<img class="${cls}" src="${esc(T(t).logo)}" alt="${named ? '' : esc(t)}">`;
+const MINGP = 3;   // per-game rankings need this many games with stats, so one hot game can't top the list
+const fair = (x, m = mode, k) => x.GP && (m !== 'avg' || k === 'W' || x.GP >= MINGP);
+const ranked = (sc, k, m = mode) => Object.values(totals(sc)).filter(x => fair(x, m, k) && enough(x, k)).sort((a, b) => val(b, k, m) - val(a, k, m) || byName(a, b));
+const face = (p, cls = 'face') => p && p.photo ? `<img class="${cls}" src="${esc(p.photo)}" alt="" loading="lazy">` : `<span class="${cls} ini" aria-hidden="true">${esc(p ? p.name.slice(0, 2) : '?')}</span>`;
+const logo = (t, cls = 'logo', named) => T(t).logo ? `<img class="${cls}" src="${esc(T(t).logo)}" alt="${named ? '' : esc(t)}">` : `<span class="${cls || 'logo'} ini" style="background:${T(t).color}" aria-hidden="true">${esc(String(t).slice(0, 1))}</span>`;
+const debut = id => D.events.find(e => Object.values(e.teams).some(r => r.includes(id)) || D.games.some(g => g.ev === e.name && g.box && g.box[id]));
+const isRookie = (id, e = D.events[D.events.length - 1]) => D.events.length > 1 && e !== D.events[0] && debut(id) === e;   // first tournament ever. Nobody is a rookie at the very first one.
+const rook = (id, e) => isRookie(id, e) ? '<span class="rook">Rookie</span>' : '';
+const poolSeeds = e => { const r = Object.keys(e.teams).map(t => ({t, W: 0, L: 0, PD: 0})), at = t => r.find(x => x.t === t); let n = 0;
+  for (const g of D.games) if (g.ev === e.name && /^G\d+$/.test(g.lab)) { n++; at(g.w).W++; at(g.l).L++; if (g.ws != null) { at(g.w).PD += g.ws - g.ls; at(g.l).PD -= g.ws - g.ls; } }
+  return n ? r.sort((a, b) => b.W - a.W || a.L - b.L || b.PD - a.PD).map(x => x.t) : []; };
+const liveFor = e => LIVE.event === e.name ? (LIVE.games || []).filter(l => !D.games.some(g => g.ev === e.name && g.lab === l.lab)) : [];
+function slot(e, lab) {   // one bracket game: real result, else live score, else schedule, else empty
+  const g = e && D.games.find(g => g.ev === e.name && g.lab === lab); if (g) return {lab, id: gid(g), a: g.w, b: g.l, sa: g.ws ?? 'W', sb: g.ls ?? '', win: 'a', done: true};
+  const l = e && liveFor(e).find(l => l.lab === lab); if (l) return {...l, done: !l.live, win: l.live || l.sa === l.sb ? '' : l.sa > l.sb ? 'a' : 'b'};
+  const c = e && (e.schedule || []).find(x => x.lab === lab) || {}; return {lab, a: c.a, b: c.b, time: c.time};
+}
+function bracket(e) {
+  const seeds = e ? poolSeeds(e) : [], labs = new Set(e ? [...D.games.filter(g => g.ev === e.name), ...(e.schedule || []), ...liveFor(e)].map(g => g.lab) : []);
+  const rounds = [[...labs].filter(l => /^QF/.test(l)).sort(), ['SEMI 1', 'SEMI 2'], ['FINAL']].filter(r => r.length);
+  const team = (x, k) => { const t = x[k], sc = x['s' + k], n = seeds.indexOf(t) + 1; return t ? `<span class="t${x.done && x.win !== k ? ' lo' : ''}">${logo(t, 'logo', true)}<span class="nm">${esc(t)}${n ? ` <small style="color:var(--mut)">${n}</small>` : ''}</span><em>${esc(sc ?? '')}</em></span>` : '<span class="t tb"><span class="nm">TBD</span></span>'; };
+  const box = lab => { const x = slot(e, lab), tag = x.id ? 'button' : 'div'; return `<div><p class="rl">${x.live ? '<span class="live">LIVE</span> ' : ''}${esc(GL(lab))}${x.time ? ' · ' + esc(x.time) : ''}</p><${tag} class="bm${lab === 'FINAL' ? ' fin' : ''}"${x.id ? ` data-go="game-${x.id}"` : ''}>${team(x, 'a')}${team(x, 'b')}</${tag}></div>`; };
+  return `<div class="brk">${rounds.map((r, i) => (i ? '<div class="ln" aria-hidden="true"><i></i><i></i><i></i></div>' : '') + `<div class="rd">${r.map(box).join('')}</div>`).join('')}</div>${seeds.length ? '<p class="foot" style="margin-top:8px">Small number = seed from pool play</p>' : ''}`;
+}
+const liveCard = e => { const l = e ? liveFor(e) : []; return l.length ? `<h2>${l.some(x => x.live) ? 'Live now' : 'Latest scores'}</h2><div class="card">${l.slice().sort((a, b) => b.live - a.live).map(x => `<div class="lg2"><small>${x.live ? '<span class="live">LIVE</span> · ' : 'Final · '}${esc(GL(x.lab))}</small><span>${esc(x.a)}</span><em>${esc(x.sa)}</em><span>${esc(x.b)}</span><em>${esc(x.sb)}</em></div>`).join('')}</div>` : ''; };
+const nextWhen = n => { const d = n.date && new Date(n.date); return d ? d.toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric'}) : `${n.when || ''} · date coming soon`; };
+const nextOn = () => D.next && (!D.next.date || new Date(D.next.date) > Date.now()) && !E(D.next.name);
+const nextCard = () => { if (!nextOn()) return ''; const n = D.next, days = n.date ? Math.ceil((new Date(n.date) - Date.now())/864e5) : 0;
+  return `<button class="nextb" data-go="event-next">${days ? `<span class="num">${days}</span>` : ''}<span><small>${days ? (days === 1 ? 'day to go' : 'days to go') : 'Up next'}</small><b>${esc(n.name)}</b><small>${esc(nextWhen(n))}</small></span><span class="go" aria-hidden="true">›</span></button>`; };
 
 function standings(e) {
   const r = Object.fromEntries(Object.keys(e.teams).map(t => [t, {t, W: 0, L: 0, PD: 0}]));
@@ -289,7 +332,7 @@ const yt = id => `https://youtu.be/${encodeURIComponent(id)}`;
 const thumb = id => `https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault.jpg`;
 const epRow = x => `<a class="ep" href="${yt(x.yt)}" target="_blank" rel="noopener"><span class="th"><img src="${thumb(x.yt)}" alt="" loading="lazy"></span><span><b>Episode ${esc(x.n)}</b><small>${esc(x.title)} · ${esc(x.date)}</small></span></a>`;
 function teamGrid(e) {
-  return `<div class="teamgrid">${standings(e).map(s => { const t = s.t; return `<button class="tcard" style="background:linear-gradient(160deg,${T(t).color},#0b1626)" data-go="team-${tid(e, t)}">
+  return `<div class="teamgrid">${standings(e).map(s => { const t = s.t; return `<button class="tcard" style="background:linear-gradient(160deg,${T(t).color},var(--bg))" data-go="team-${tid(e, t)}">
     ${logo(t, 'lg')}<h3>${esc(t)}</h3><span class="rec">${s.W}-${s.L}</span>
     <span class="mini">${e.teams[t].map(id => face(P(id), '')).join('')}</span>${t === e.champion ? '<span class="badge g">🏆 Champions</span>' : ''}</button>`; }).join('')}</div>`;
 }
@@ -297,22 +340,21 @@ function teamGrid(e) {
 const V = {
 home() {
   const e = latest(), champ = e.champion, c = T(champ).color;
-  let h = champ ? `<div class="hero" style="background:linear-gradient(135deg,${c},${c}99 60%,#0b1626)">
+  let h = liveCard(e); h += champ ? `<div class="hero" style="background:linear-gradient(135deg,${c},${c}99 60%,var(--bg))">
     <img class="big" src="${esc(T(champ).logo)}" alt="">
     <div class="lbl">${esc(e.name)} champions</div><h1>${esc(champ)}</h1>
     <div class="faces">${e.teams[champ].map(id => { const p = P(id); return `<button data-go="player-${slug(id)}">${face(p)}${esc(p.name)}</button>`; }).join('')}</div></div>`
-    : `<div class="hero" style="background:linear-gradient(135deg,#20334f,#0b1626)"><div class="lbl">${esc(e.kind)} in progress</div><h1>${esc(e.name)}</h1></div>
+    : `<div class="hero" style="background:linear-gradient(135deg,#20334f,var(--bg))"><div class="lbl">${esc(e.kind)} in progress</div><h1>${esc(e.name)}</h1></div>
        <h2>Standings</h2><div class="card">${standings(e).map((s, i) => `<button class="row" data-go="team-${tid(e, s.t)}"><span class="rk">${i+1}</span>${logo(s.t, 'logo', true)}<span class="n"><b>${esc(s.t)}</b></span><span class="v">${s.W}-${s.L}</span></button>`).join('')}</div>`;
-  if (D.next && new Date(D.next.date) > Date.now()) { const d = new Date(D.next.date), n = Math.ceil((d - Date.now())/864e5);
-    h += `<div class="card next"><span class="num">${n}</span><span><b>${n === 1 ? 'day' : 'days'} to ${esc(D.next.name)}</b><small>${esc(d.toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric'}))}</small></span></div>`; }
+  h += `<div class="acts two"><button class="cta" data-go="event-${e.id}">Bracket</button><button class="cta alt" data-go="rank-">Rankings</button></div>` + nextCard();
   h += rulesLine(e) + evNote();
   const eps = (D.episodes || []).filter(x => !x.event || inScope(x.event)).slice().reverse();
   const films = D.games.filter(g => g.video && inScope(g.ev)).reverse();
   if (eps.length || films.length) h += `<h2>Watch</h2><div class="watch">${eps.map(x => `<a href="${yt(x.yt)}" target="_blank" rel="noopener" aria-label="Watch Episode ${esc(x.n)}, ${esc(x.title)}"><span class="th"><span class="kind">EPISODE ${esc(x.n)}</span><img src="${thumb(x.yt)}" alt="" loading="lazy"></span><b>${esc(x.title)}</b><small>${esc(x.date)}</small></a>`).join('')}${films.map(g => `<a href="${yt(g.video)}" target="_blank" rel="noopener" aria-label="Watch game film, ${esc(GL(g.lab))}, ${esc(g.w)} versus ${esc(g.l)}"><span class="th"><span class="kind f">GAME FILM</span><img src="${thumb(g.video)}" alt="" loading="lazy"></span><b>${esc(GL(g.lab))}: ${esc(g.w)} vs ${esc(g.l)}</b><small>${g.ws != null ? `${g.ws}-${g.ls} · ` : ''}${esc(g.ev)}</small></a>`).join('')}</div>`;
-  h += `<h2>Leaders</h2><div class="scroller">`;
+  h += `<h2>Leaders <small class="fmt">per game</small></h2><div class="scroller">`;
   for (const [k, n] of STATS) {
-    const r = ranked(scope, k, 'tot')[0]; if (!r) continue; const p = P(r.p);
-    h += `<button class="card lead" data-go="player-${slug(p.id)}"><span class="k">${n}</span><span class="num">${show(r, k, 'tot')}</span><span class="who">${face(p)}${esc(p.name)}</span></button>`;
+    const r = ranked(scope, k, 'avg')[0]; if (!r) continue; const p = P(r.p);
+    h += `<button class="card lead" data-go="player-${slug(p.id)}"><span class="k">${n}</span><span class="num">${show(r, k, 'avg')}</span><span class="who">${face(p)}${esc(p.name)}</span></button>`;
   }
   const gs = D.games.filter(g => inScope(g.ev)).reverse();
   h += `<button class="card lead" data-go="records" style="justify-items:center;align-content:center"><span class="k">See all</span><span class="num">›</span></button></div>
@@ -320,15 +362,16 @@ home() {
   return h + `<p class="foot">Updated ${esc(D.updated)} · Every number comes from the play-by-play logs</p>`;
 },
 players() {
-  const keys = [...STATS, ['TO','Turnovers'], ['FG','FG %'], ['W','Wins']];
-  const list = Object.values(totals(scope)).sort((a, b) => val(b, sortKey) - val(a, sortKey) || byName(a, b));
+  const keys = [...STATS, ['TO','Turnovers'], ...PCTS, ['W','Wins']];
+  const rk = x => !!fair(x, mode, sortKey) && enough(x, sortKey);
+  const list = Object.values(totals(scope)).sort((a, b) => rk(b) - rk(a) || val(b, sortKey) - val(a, sortKey) || byName(a, b));
   return `<input id="q" type="search" placeholder="Search players" value="${esc(query)}" autocomplete="off">
     <div class="sorts">${keys.map(([k, n]) => `<button class="chip${k === sortKey ? ' on' : ''}" aria-pressed="${k === sortKey}" data-sort="${k}">${n}</button>`).join('')}</div>
-    <div class="acts">${modeSeg()}<button class="cta" data-go="vs-">Player vs player</button></div>${sortKey === 'FP' ? fpHow() : ''}
+    <div class="acts two"><button class="cta" data-go="vs-">Player vs player</button><button class="cta alt" data-go="rank-">Power rankings</button></div><div class="acts">${modeSeg()}</div>${mode === 'avg' ? `<p class="empty">Per game needs ${MINGP}+ games with stats to be ranked.</p>` : ''}${sortKey === 'FP' ? fpHow() : ''}${PCT[sortKey] ? `<p class="empty">${{FG:'Every shot counts, 1s and 2s.', IN:'1-pointers only.', OUT:'2-pointers only.'}[sortKey]} Needs ${PCT[sortKey][2]}+ shots to be ranked.</p>` : ''}
     <div class="card" id="plist">${list.map((x, i) => { const p = P(x.p);
-      return `<button class="row" data-go="player-${slug(p.id)}" data-name="${esc((p.name + ' ' + p.full + ' ' + p.nick).toLowerCase())}">
-      <span class="rk">${i+1}</span>${face(p)}<span class="n"><b>${esc(p.name)}</b><small>${esc(x.t)} · ${x.G} games</small></span>
-      <span class="v">${show(x, sortKey)}<small>${esc(sortKey === 'FG' ? 'FG % (15+ shots)' : sortKey === 'FP' ? 'Fantasy' : LBL[sortKey] || sortKey)}</small></span></button>`; }).join('')}<p class="empty" id="noq" hidden>No players match that search.</p></div>`;
+      return `<button class="row" data-go="player-${slug(p.id)}" ${rk(x) ? '' : ' data-nr="1"'} data-name="${esc((p.name + ' ' + p.full + ' ' + p.nick).toLowerCase())}">
+      <span class="rk">${rk(x) ? i+1 : '–'}</span>${face(p)}<span class="n"><b>${esc(p.name)}${rook(p.id)}</b><small>${esc(x.t)} · ${x.G} game${x.G > 1 ? 's' : ''}</small></span>
+      <span class="v">${show(x, sortKey)}<small>${esc(PCT[sortKey] ? `${x[PCT[sortKey][0]]}/${x[PCT[sortKey][1]]} shots` : sortKey === 'FP' ? 'Fantasy' : LBL[sortKey] || sortKey)}</small></span></button>`; }).join('')}<p class="empty" id="noq" hidden>No players match that search.</p></div>`;
 },
 player(id) {
   const p = D.players.find(p => slug(p.id) === id); if (!p) return '<p class="empty">Player not found.</p>';
@@ -345,14 +388,14 @@ player(id) {
   const log = lines(scope).filter(l => l.p === p.id);
   const split = mine.filter(e => inScope(e.name)).slice().reverse().map(e => { const y = totals(e.id)[p.id]; if (!y) return '';
     return `<tr><td class="pl"><button data-go="team-${tid(e, y.t)}">${esc(e.name)}<small>${esc(y.t)} · ${esc(e.format)}</small></button></td><td>${y.G}</td><td>${y.W}-${y.L}</td>${['PTS','REB','AST'].map(k => `<td>${y.GP ? show(y, k) : '–'}</td>`).join('')}</tr>`; }).join('');
-  return `<div class="prof" style="background:linear-gradient(135deg,${c},${c}88 55%,#0b1626)">${face(p, 'p')}
-    <div><h1>${esc(p.name)}</h1><div class="sub">${info}</div></div>
+  return `<div class="prof" style="background:linear-gradient(135deg,${c},${c}88 55%,var(--bg))">${face(p, 'p')}
+    <div><h1>${esc(p.name)}${rook(p.id)}</h1><div class="sub">${info}</div></div>
     <div class="badges">${lastE ? `<button class="badge" data-go="team-${tid(lastE, lastT)}">${esc(lastT)} ›</button>` : ''}${badges}</div></div>
     <div class="acts two"><button class="cta" data-go="vs-${slug(p.id)}">Compare</button>${x.GP ? `<button class="cta" data-card="${slug(p.id)}">Share card</button>` : ''}</div>
-    ${x.GP ? (() => { const r = ranked(scope, 'FP'), i = r.findIndex(y => y.p === p.id); return `<button class="card fpbig" data-fp><span><small>Fantasy points${mode === 'avg' ? ' per game' : ''}</small><b>${show(x, 'FP')}</b></span><span class="rnk">#${i + 1}<small>of ${r.length}</small></span></button>`; })() : ''}
+    ${x.GP ? (() => { const r = ranked(scope, 'FP'), i = r.findIndex(y => y.p === p.id); return `<button class="card fpbig" data-fp><span><small>Fantasy points${mode === 'avg' ? ' per game' : ''}</small><b>${show(x, 'FP')}</b></span><span class="rnk">${i < 0 ? '–' : '#' + (i + 1)}<small>${i < 0 ? `needs ${MINGP} games` : `of ${r.length}`}</small></span></button>`; })() : ''}
     <h2>Stats <small class="fmt">${esc(scopeName())}</small></h2>${modeSeg()}
     <div class="tiles"><div class="tile"><b>${x.G}</b><small>GAMES</small></div><div class="tile"><b>${x.W}-${x.L}</b><small>RECORD</small></div>${['PTS','REB','AST','STL','BLK','TO'].map(t).join('')}</div>${x.GP < x.G ? `<p class="empty">Stats from ${x.GP} of ${x.G} games. The rest aren't logged yet.</p>` : ''}
-    <h2>Shooting</h2><div class="card">${bar('All shots', x.FGM, x.FGA)}${bar('1-pointers (inside the arc)', x['1PM'], x['1PA'])}${bar('2-pointers (outside)', x['2PM'], x['2PA'])}</div>
+    <h2>Shooting</h2><div class="card">${bar('FG % (all shots)', x.FGM, x.FGA)}${bar('Inside % (1-pointers)', x['1PM'], x['1PA'])}${bar('Outside % (2-pointers)', x['2PM'], x['2PA'])}</div>
     <h2>By tournament</h2><div class="card scroll"><table class="box"><thead><tr><th>Tournament</th><th>G</th><th>W-L</th><th>PTS</th><th>REB</th><th>AST</th></tr></thead><tbody>${split}</tbody></table></div>
     <h2>Game log</h2><div class="card">${log.length ? log.slice().reverse().map(l => { const my = l.res === 'W' ? l.g.ws : l.g.ls, th = l.res === 'W' ? l.g.ls : l.g.ws;
       return `<button class="row" data-go="game-${gid(l.g)}">${logo(l.o, 'logo', true)}
@@ -370,7 +413,7 @@ vs(arg) {
   const names = pool.slice().sort(byName);
   const pick = (x, side) => { const p = P(x.p); return `<div class="vsp">${face(p, 'p')}<select data-vs="${side}" aria-label="Player ${side + 1}">${names.map(y => `<option value="${slug(y.p)}"${y === x ? ' selected' : ''}>${esc(P(y.p).name)}</option>`).join('')}</select><small>${x.GP} games with stats</small></div>`; };
   let wa = 0, wb = 0;
-  const rows = vsRows(A, B).map(([n, va, vb, win, ra, rb]) => { if (n !== 'Fantasy points') { if (win > 0) wa++; if (win < 0) wb++; } const t = ra + rb || 1;
+  const rows = vsRows(A, B).map(([n, va, vb, win, ra, rb]) => { if (n !== 'Fantasy points' && !SPLIT.includes(n)) { if (win > 0) wa++; if (win < 0) wb++; } const t = ra + rb || 1;
     return `<div class="vsr"><div class="top"><b class="${win > 0 ? 'on' : ''}">${va}</b><span>${n}</span><b class="${win < 0 ? 'on' : ''}">${vb}</b></div><div class="vsb"><i class="${win > 0 ? 'on' : ''}" style="width:${50*ra/t}%"></i><i class="r ${win < 0 ? 'on' : ''}" style="width:${50*rb/t}%"></i></div></div>`; }).join('');
   const faced = D.games.filter(g => inScope(g.ev) && g.box && g.box[A.p] && g.box[B.p] && g.box[A.p].t !== g.box[B.p].t);
   const mates = D.games.filter(g => inScope(g.ev) && g.box && g.box[A.p] && g.box[B.p] && g.box[A.p].t === g.box[B.p].t).length;
@@ -381,6 +424,27 @@ vs(arg) {
     ${mode === 'tot' && A.GP !== B.GP ? '<p class="empty">They played a different number of games. Per game is the fairer look.</p>' : ''}
     <div class="card" style="margin-top:14px">${rows}</div>${fpHow()}
     ${faced.length ? `<h2>When they played each other</h2><p class="edge">${esc(an)} ${aw}, ${esc(bn)} ${faced.length - aw}</p><div class="card">${faced.slice().reverse().map(g => `<button class="row" data-go="game-${gid(g)}"><span class="n"><b>${esc(GL(g.lab))}</b><small>${esc(g.w)} won${g.ws != null ? ` ${g.ws}-${g.ls}` : ''}</small></span><span class="v stat">${esc(an)} ${g.box[A.p].FP} · ${esc(bn)} ${g.box[B.p].FP}<small>fantasy points</small></span></button>`).join('')}</div>` : mates ? `<p class="empty">Teammates in ${mates} logged game${mates > 1 ? 's' : ''}. They haven't played against each other.</p>` : ''}`;
+},
+event(id) {
+  if (id === 'next' && D.next) { const n = D.next, days = n.date ? Math.ceil((new Date(n.date) - Date.now())/864e5) : 0;
+    return `<div class="hero evh"><img src="img/glenvar.webp" alt=""><span><span class="lbl">Up next</span><h1>${esc(n.name)}</h1><span class="lbl">${esc(nextWhen(n))}${days > 0 ? ` · ${days} days to go` : ''}</span></span></div>
+    <h2>Bracket</h2>${bracket(null)}<p class="empty">Teams go in after pool play.</p>
+    <h2>Draft</h2><div class="card"><p class="empty">New teams, new players. The draft shows up here once it happens.</p></div>`; }
+  const e = D.events.find(e => e.id === id); if (!e) return '<p class="empty">Tournament not found.</p>';
+  const gs = D.games.filter(g => g.ev === e.name), st = standings(e);
+  return `<div class="hero evh"><img${e.logo ? ' class="ev"' : ''} src="${esc(e.logo || 'img/glenvar.webp')}" alt=""><span><span class="lbl">${esc(e.date)} · ${esc(e.format)}</span><h1>${esc(e.name)}</h1><span class="lbl">${e.champion ? `Champions: ${esc(e.champion)}` : 'In progress'}</span></span></div>
+    ${liveCard(e)}${e.kind === 'Tournament' ? `<h2>Bracket</h2>${bracket(e)}` : ''}
+    <h2>Standings</h2><div class="card">${st.map((s, i) => `<button class="row" data-go="team-${tid(e, s.t)}"><span class="rk">${i+1}</span>${logo(s.t, 'logo', true)}<span class="n"><b>${esc(s.t)}</b><small>${e.teams[s.t].map(p => esc(P(p).name)).join(', ')}</small></span><span class="v">${s.W}-${s.L}</span></button>`).join('')}</div>
+    ${e.draft && e.draft.length ? `<h2>Draft</h2><div class="pk1">${e.draft.map(([p, t], i) => `<button data-go="player-${slug(p)}" style="--tc:${T(t).color}"><small>Pick ${i+1}</small>${face(P(p))}${esc(P(p).name)}<small>${esc(t)}</small></button>`).join('')}</div>` : ''}
+    ${gs.length ? `<h2>Games</h2><div class="card">${gs.slice().reverse().map(gameRow).join('')}</div>` : ''}`;
+},
+rank(which) {
+  const R = D.rankings; if (!R) return '<p class="empty">No rankings yet.</p>';
+  const cl = which === 'claude', x = cl ? R.claude : R.consensus, e = D.events[0], pick = id => (e.draft || []).findIndex(d => d[0] === id) + 1;
+  const row = (id, i, sub) => { const p = P(id), n = (p ? p.name : id); return `<${p ? `button data-go="player-${slug(id)}"` : 'div'} class="row"><span class="rk">${i+1}</span>${face(p || {name: n})}<span class="n"><b>${esc(n)}</b><small class="why">${esc(sub)}</small></span></${p ? 'button' : 'div'}>`; };
+  return `<div class="acts"><div class="seg"><button data-go="rank-" aria-pressed="${!cl}" class="${cl ? '' : 'on'}">Consensus</button><button data-go="rank-claude" aria-pressed="${cl}" class="${cl ? 'on' : ''}">Claude</button></div></div>
+    <h2>${esc(x.title)}</h2><p class="empty" style="text-align:left;padding:0 0 10px">${esc(x.by)}</p>
+    <div class="card">${cl ? x.list.map((y, i) => row(y.p, i, y.why)).join('') : x.list.map((id, i) => row(id, i, P(id) ? (pick(id) ? `Drafted #${pick(id)}` : '') : "Didn't play")).join('')}</div>${x.next ? `<div class="note">${esc(x.next)}</div>` : ''}`;
 },
 teams() {
   const evs = scopeEvents().slice().reverse();
@@ -393,11 +457,11 @@ team(id) {
   const gs = D.games.filter(g => g.ev === e.name && (g.w === t || g.l === t));
   const W = gs.filter(g => g.w === t).length;
   const roster = [...new Set([...e.teams[t], ...Object.keys(tot)])];
-  return `<div class="hero" style="background:linear-gradient(135deg,${T(t).color},#0b1626)"><img class="big" src="${esc(T(t).logo)}" alt="">
+  return `<div class="hero" style="background:linear-gradient(135deg,${T(t).color},var(--bg))"><img class="big" src="${esc(T(t).logo)}" alt="">
     <div class="lbl">${esc(e.name)} · ${esc(e.format)}</div><h1>${esc(t)}</h1><div class="lbl">${W}-${gs.length - W}${t === e.champion ? ' · 🏆 Champions' : ''}</div></div>
     <h2>Roster</h2>${modeSeg()}<div class="card scroll"><table class="box"><thead><tr><th>Player</th><th>G</th><th>PTS</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th></tr></thead><tbody>
     ${roster.map(id => { const x = tot[id] || {}; const p = P(id); const sub = !e.teams[t].includes(id);
-      return `<tr><td class="pl"><button data-go="player-${slug(id)}">${esc(p.name)}${sub ? '<small>Sub</small>' : ''}</button></td><td>${x.G||0}</td>${['PTS','REB','AST','STL','BLK'].map(k => `<td>${x.GP ? show(x, k) : 0}</td>`).join('')}</tr>`; }).join('')}
+      return `<tr><td class="pl"><button data-go="player-${slug(id)}">${esc(p.name)}${rook(id, e)}${sub ? '<small>Sub</small>' : ''}</button></td><td>${x.G||0}</td>${['PTS','REB','AST','STL','BLK'].map(k => `<td>${x.GP ? show(x, k) : 0}</td>`).join('')}</tr>`; }).join('')}
     </tbody></table></div><h2>Games</h2><div class="card">${gs.slice().reverse().map(gameRow).join('')}</div>`;
 },
 games() {
@@ -428,7 +492,7 @@ records() {
     : `<div class="row"><span class="n"><b>${esc(x.name)}</b><small>In progress</small></span></div>`).join('')}</div>`;
   h += evNote() + `<h2>Record holders <small class="fmt">${esc(scopeName())}</small></h2><div class="card">${records(scope).map(r => `<div class="row"><span class="n"><b>${esc(r.name)}</b><small>${r.holders.map(id => esc(P(id).name)).join(', ')}${r.ctx ? ' · ' + esc(r.ctx) : ''}</small></span><span class="v">${esc(r.v)}</span></div>`).join('')}</div>`;
   h += `<h2>Top 5</h2>` + fpHow();
-  for (const [k, n] of [...STATS, ['FG', 'Field goal % (15+ shots)']]) {
+  for (const [k, n] of [...STATS, ...Object.entries(PCT).map(([k, v]) => [k, `${{FG:'Field goal %', IN:'Inside % (1-pointers)', OUT:'Outside % (2-pointers)'}[k]} · ${v[2]}+ shots`])]) {
     const r = ranked(scope, k, 'tot').slice(0, 5);
     h += `<h3 style="margin:16px 0 6px">${n}</h3><div class="card">${r.map((x, i) => { const p = P(x.p); return `<button class="row" data-go="player-${slug(p.id)}"><span class="rk">${i+1}</span>${face(p)}<span class="n"><b>${esc(p.name)}</b><small>${esc(x.t)}</small></span><span class="v">${show(x, k, 'tot')}</span></button>`; }).join('')}</div>`;
   }
@@ -441,29 +505,30 @@ const VSMAX = 5;
 const vsGo = ids => { const h = `vs-${ids.join('.')}`; if (location.hash.slice(1) === h) return; SCR[h] = scrollY; location.replace('#' + h); };
 const addPick = pool => vsNow.length >= VSMAX || pool.length <= vsNow.length ? '' : `<label class="vadd"><span>+ Add a player</span><select data-vsadd aria-label="Add a player"><option value="">Pick a player</option>${pool.filter(x => !vsNow.includes(x)).sort(byName).map(x => `<option value="${slug(x.p)}">${esc(P(x.p).name)}</option>`).join('')}</select></label>`;
 function multiRows(xs) {   // [key, label, shown values, is best]. Ties share the lead; nobody leads if everyone is level.
-  return [...STATS, ['TO','Turnovers (fewer is better)'], ['FG','FG %']].map(([k, n]) => {
-    const v = xs.map(x => k === 'FG' ? (x.FGA ? Math.round(100*x.FGM/x.FGA) : null) : +show(x, k)), ok = v.filter(y => y != null), top = k === 'TO' ? Math.min(...ok) : Math.max(...ok);
-    return [k, n, xs.map(x => k === 'FG' ? pct(x.FGM, x.FGA) : show(x, k)), v.map(y => y === top && ok.some(z => z !== top))]; });
+  return [...STATS, ['TO','Turnovers (fewer is better)'], ...PCTS].map(([k, n]) => {
+    const v = xs.map(x => PCT[k] ? (x[PCT[k][1]] ? Math.round(100*rate(x, k)) : null) : +show(x, k)), ok = v.filter(y => y != null), top = k === 'TO' ? Math.min(...ok) : Math.max(...ok);
+    return [k, n, xs.map(x => PCT[k] ? pct(x[PCT[k][0]], x[PCT[k][1]]) : show(x, k)), v.map(y => y === top && ok.some(z => z !== top))]; });
 }
 function multi(xs, pool) {
   vsNow = xs; const names = pool.slice().sort(byName), rows = multiRows(xs), n = xs.length;
-  const led = xs.map((x, i) => rows.filter(r => r[0] !== 'FP' && r[3][i]).length), m = Math.max(...led), who = xs.filter((x, i) => led[i] === m).map(x => P(x.p).name);
+  const led = xs.map((x, i) => rows.filter(r => r[0] !== 'FP' && !SPLIT.includes(r[1]) && r[3][i]).length), m = Math.max(...led), who = xs.filter((x, i) => led[i] === m).map(x => P(x.p).name);
   const list = who.length > 1 ? who.slice(0, -1).join(', ') + ' and ' + who[who.length - 1] : who[0];
   return `<div class="multi mhead" style="--n:${n}">${xs.map((x, i) => { const p = P(x.p); return `<div class="mp"><label class="pk">${face(p, 'p')}<span class="nm">${esc(p.name)}</span><small>${x.GP} gm${x.GP > 1 ? 's' : ''}</small><select data-vs="${i}" aria-label="Player ${i + 1}">${names.map(y => `<option value="${slug(y.p)}"${y === x ? ' selected' : ''}>${esc(P(y.p).name)}</option>`).join('')}</select></label><button class="rm" data-vsrm="${i}" aria-label="Remove ${esc(p.name)}">✕</button></div>`; }).join('')}</div>
-    <p class="edge" style="margin-top:4px"><b>${esc(list)}</b> ${who.length > 1 ? 'each lead' : 'leads'} ${m} of ${rows.length - 1} categories</p>${addPick(pool)}
+    <p class="edge" style="margin-top:4px"><b>${esc(list)}</b> ${who.length > 1 ? 'each lead' : 'leads'} ${m} of ${rows.length - 1 - SPLIT.length} categories</p>${addPick(pool)}
     <div class="acts">${modeSeg()}<button class="cta" data-card="vs">Share card</button></div>
     ${mode === 'tot' && new Set(xs.map(x => x.GP)).size > 1 ? '<p class="empty">They played a different number of games. Per game is the fairer look.</p>' : ''}
     <div class="card mcard"><div class="multi mnames" style="--n:${n}" aria-hidden="true">${xs.map(x => `<span>${esc(P(x.p).name)}</span>`).join('')}</div>${rows.map(([, l, v, on]) => `<div class="mrow"><p>${l}</p><div class="multi" style="--n:${n}">${v.map((y, i) => `<b class="${on[i] ? 'on' : ''}">${y}</b>`).join('')}</div></div>`).join('')}</div>${fpHow()}`;
 }
 function vsRows(A, B) {   // [label, shown A, shown B, winner (1 = A, -1 = B, 0 = tie), size A, size B]
-  return [...STATS, ['TO','Turnovers'], ['FG','FG %']].map(([k, n]) => {
-    if (k === 'FG') { const a = A.FG, b = B.FG, sh = x => x.FGA ? pct(x.FGM, x.FGA) : '–'; return [n, sh(A), sh(B), A.FGA && B.FGA ? Math.sign(Math.round(a*100) - Math.round(b*100)) : 0, a, b]; }
+  return [...STATS, ['TO','Turnovers'], ...PCTS].map(([k, n]) => {
+    if (PCT[k]) { const a = rate(A, k), b = rate(B, k), t = PCT[k][1], sh = x => pct(x[PCT[k][0]], x[t]); return [n, sh(A), sh(B), A[t] && B[t] ? Math.sign(Math.round(a*100) - Math.round(b*100)) : 0, a, b]; }
     const a = +show(A, k), b = +show(B, k); return [k === 'TO' ? 'Turnovers (fewer is better)' : n, show(A, k), show(B, k), Math.sign(k === 'TO' ? b - a : a - b), Math.max(a, 0), Math.max(b, 0)]; });
 }
 
 /* ---- share cards: drawn on a canvas, then handed to the phone's share sheet ---- */
 const img = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
 const big = async p => {   // photo with its bottom edge faded out
+  if (!p.photo) return null;
   const i = await img(p.photo.replace('.webp', '-lg.webp')) || await img(p.photo); if (!i) return null;
   const c = document.createElement('canvas'); c.width = c.height = 720; const g = c.getContext('2d'); g.drawImage(i, 0, 0, 720, 720);
   const f = g.createLinearGradient(0, 520, 0, 715); f.addColorStop(0, '#000'); f.addColorStop(1, '#0000'); g.globalCompositeOperation = 'destination-in'; g.fillStyle = f; g.fillRect(0, 0, 720, 720); return c;
@@ -489,7 +554,7 @@ async function playerCard(id) {
   
   k.head();
   const h = k.honors(p); if (h) txt(h, 60, 300, 84, {c: '#f2c14e'});
-  txt(show(x, 'FP') + '', 60, 560, 220, {max: 420}); txt(`Fantasy points${mode === 'avg' ? ' per game' : ''}`, 64, 612, 34, {w: 700}); txt(`#${i + 1} of ${r.length} players`, 64, 660, 34, {w: 600});
+  txt(show(x, 'FP') + '', 60, 560, 220, {max: 420}); txt(`Fantasy points${mode === 'avg' ? ' per game' : ''}`, 64, 612, 34, {w: 700}); txt(i < 0 ? `${x.GP} game${x.GP > 1 ? 's' : ''} so far` : `#${i + 1} of ${r.length} players`, 64, 660, 34, {w: 600});
   txt(p.name, 60, 900, 190, {max: 640}); txt(`${x.t} · ${x.W}-${x.L}`, 1020, 895, 44, {w: 700, a: 'right', max: 340});
   ['PTS','REB','AST','STL','BLK'].forEach((s, n) => { const w = 180, X = 60 + n*195; k.box(X, 945, w, 220); txt(show(x, s) + '', X + w/2, 1070, 110, {a: 'center', max: w - 20}); txt(s, X + w/2, 1130, 32, {w: 700, a: 'center', c: '#a5b4c9'}); });
   txt(`${mode === 'avg' ? 'Per game' : 'Totals'} · ${x.GP} games with stats · ${pct(x.FGM, x.FGA)} shooting`, 540, 1230, 34, {w: 600, a: 'center'});
@@ -502,7 +567,7 @@ async function multiCard() {
   const ph = await Promise.all(xs.map(x => big(P(x.p)))); k.head();
   xs.forEach((x, i) => { const p = P(x.p), h = k.honors(p); if (ph[i]) g.drawImage(ph[i], X(i) - s/2, 510 - s, s, s); if (h) txt(h, X(i), 500 - s, 34, {a: 'center', c: '#f2c14e', max: w - 10}); txt(p.name, X(i), 580, 72, {a: 'center', max: w - 14}); });
   const short = {FP: 'Fantasy', TO: 'Turnovers', FG: 'FG %'};
-  multiRows(xs).forEach(([key, l, v, on], r) => { const y = 612 + r*70; if (r % 2 === 0) k.box(40, y, 1000, 68); txt(short[key] || l, 66, y + 45, 30, {w: 700, c: '#c3cedd'}); v.forEach((t, i) => txt(t + '', X(i), y + 54, 58, {a: 'center', c: on[i] ? '#f58426' : '#f3f4f6', max: w - 10})); });
+  multiRows(xs).filter(r => !SPLIT.includes(r[1])).forEach(([key, l, v, on], r) => { const y = 612 + r*70; if (r % 2 === 0) k.box(40, y, 1000, 68); txt(short[key] || l, 66, y + 45, 30, {w: 700, c: '#c3cedd'}); v.forEach((t, i) => txt(t + '', X(i), y + 54, 58, {a: 'center', c: on[i] ? '#f58426' : '#f3f4f6', max: w - 10})); });
   txt(mode === 'avg' ? 'Per game' : 'Totals', 540, 1262, 30, {w: 600, a: 'center'}); k.foot(); return [k.c, xs.map(x => P(x.p).name).join(' vs ')];
 }
 async function vsCard() {
@@ -514,7 +579,7 @@ async function vsCard() {
   
   k.head(); txt('VS', 540, 470, 110, {a: 'center', c: '#fff'});
   [[pa, 270], [pb, 810]].forEach(([p, X]) => { txt(p.name, X, 700, 110, {a: 'center', max: 420}); const h = k.honors(p); if (h) txt(h, X, 215, 50, {a: 'center', c: '#f2c14e'}); });
-  vsRows(A, B).forEach(([n, a, b, win], i) => { const y = 735 + i*63; if (i % 2 === 0) k.box(60, y, 960, 60); txt(a + '', 110, y + 48, 54, {c: win > 0 ? '#f58426' : '#f3f4f6'}); txt(n, 540, y + 41, 30, {w: 600, a: 'center', c: '#c3cedd'}); txt(b + '', 970, y + 48, 54, {a: 'right', c: win < 0 ? '#f58426' : '#f3f4f6'}); });
+  vsRows(A, B).filter(r => !SPLIT.includes(r[0])).forEach(([n, a, b, win], i) => { const y = 735 + i*63; if (i % 2 === 0) k.box(60, y, 960, 60); txt(a + '', 110, y + 48, 54, {c: win > 0 ? '#f58426' : '#f3f4f6'}); txt(n, 540, y + 41, 30, {w: 600, a: 'center', c: '#c3cedd'}); txt(b + '', 970, y + 48, 54, {a: 'right', c: win < 0 ? '#f58426' : '#f3f4f6'}); });
   txt(mode === 'avg' ? 'Per game' : 'Totals', 540, 1265, 30, {w: 600, a: 'center'}); k.foot(); return [k.c, `${pa.name} vs ${pb.name}`];
 }
 let shot = null, lastFocus = null;
@@ -562,14 +627,16 @@ function render() {
   const h = location.hash.slice(1) || 'home';
   const [kind, ...rest] = h.split('-'); const arg = rest.join('-');
   const top = TOP.includes(h) ? h : null;
-  const base = top || ({vs: 'players', player: 'players', team: 'teams', game: 'games'})[kind] || 'home';
+  const base = top || ({vs: 'players', rank: 'players', event: 'home', player: 'players', team: 'teams', game: 'games'})[kind] || 'home';
   let html;
   try { html = top ? V[top]() : V[kind] ? V[kind](arg) : V.home(); } catch (err) { html = `<p class="empty">Something went wrong: ${esc(err.message)}</p>`; }
   const v = $('#view'); v.innerHTML = html; v.classList.remove('in'); void v.offsetWidth; v.classList.add('in');
   const pl = kind === 'player' && D.players.find(p => slug(p.id) === arg), tm = kind === 'team' && findTeam(arg)[1], gm = kind === 'game' && D.games.find(g => gid(g) === arg);
-  $('#title').textContent = top ? NAMES[top] : kind === 'vs' ? (vsNow.length > 2 ? 'Compare players' : 'Player vs player') : pl ? pl.name : tm ? tm : gm ? GL(gm.lab) : 'Glenvar Database';
+  const ev = kind === 'event' ? D.events.find(e => e.id === arg) : kind === 'team' ? findTeam(arg)[0] : gm ? E(gm.ev) : null, th = kind === 'event' && arg === 'next' ? D.next && D.next.theme : ev && ev.theme;
+  document.documentElement.dataset.theme = !top && th || '';   // tournament pages wear their own colors; everything else stays navy
+  $('#title').textContent = top ? NAMES[top] : kind === 'vs' ? (vsNow.length > 2 ? 'Compare players' : 'Player vs player') : pl ? pl.name : tm ? tm : gm ? GL(gm.lab) : kind === 'rank' ? 'Power rankings' : kind === 'event' ? (ev ? ev.name : arg === 'next' && D.next ? D.next.name : 'Tournament') : 'Glenvar Database';
   $('#back').classList.toggle('on', !top && h !== 'home');
-  scopeBar(kind !== 'game' && kind !== 'team');
+  scopeBar(!['game', 'team', 'event', 'rank'].includes(kind));
   document.documentElement.style.setProperty('--hh', document.querySelector('header').offsetHeight + 'px');
   document.querySelectorAll('#nav button').forEach(b => { b.classList.toggle('on', b.dataset.v === base); b.toggleAttribute('aria-current', b.dataset.v === base); });
   window._base = base;
@@ -577,7 +644,7 @@ function render() {
 }
 function filter(v) {
   query = v; const s = v.trim().toLowerCase();
-  let n = 0; document.querySelectorAll('#plist .row').forEach(r => { const on = !s || r.dataset.name.includes(s); r.style.display = on ? '' : 'none'; if (on) r.querySelector('.rk').textContent = ++n; });
+  let n = 0; document.querySelectorAll('#plist .row').forEach(r => { const on = !s || r.dataset.name.includes(s); r.style.display = on ? '' : 'none'; if (on) r.querySelector('.rk').textContent = r.dataset.nr ? '–' : ++n; });
   const e = document.getElementById('noq'); if (e) e.hidden = n > 0;
 }
 const SCR = {}; let fwd = false;
@@ -605,8 +672,16 @@ document.addEventListener('input', ev => { if (ev.target.id === 'q') filter(ev.t
 addEventListener('hashchange', () => { if (!$('#sheet').hidden) closeCard(); render(); const k = location.hash.slice(1) || 'home'; scrollTo(0, fwd ? 0 : SCR[k] || 0); fwd = false; });
 addEventListener('popstate', () => { SCR[location.hash.slice(1) || 'home'] ??= 0; });
 
+let liveRaw = '{}';
+async function pollLive() {   // tournament day: live.json is the only file that changes
+  try { const t = await (await fetch('live.json?t=' + Date.now(), {cache: 'no-store'})).text(), j = JSON.parse(t);
+    if (t !== liveRaw) { liveRaw = t; LIVE = j; if (/^(home|event-.*)?$/.test(location.hash.slice(1)) && $('#sheet').hidden) { const y = scrollY; render(); scrollTo(0, y); } } } catch (e) {}
+}
+setInterval(() => { if (D && !document.hidden) pollLive(); }, 30000);
+document.addEventListener('visibilitychange', () => { if (D && !document.hidden) pollLive(); });
+
 fetch('data.json').then(r => r.json()).then(d => {
-  D = d;
+  D = d; pollLive();
   for (const g of D.games) if (g.box) for (const b of Object.values(g.box)) b.FP = fpOf(b);
   const ok = scope === 'all' || (isYear(scope) && D.events.some(e => 'y' + e.year === scope)) || D.events.some(e => e.id === scope);
   if (!ok || D.events.length < 2) scope = 'all';
