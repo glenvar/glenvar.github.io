@@ -141,6 +141,9 @@ ol.pbp li{padding:4px 0;border-bottom:1px solid var(--line)}
 .trophy img{width:56px;height:56px}
 .empty{color:var(--mut);font-size:14px;padding:10px 4px}
 .foot{color:var(--mut);font-size:13px;text-align:center;margin-top:28px}
+.tools{display:flex;gap:10px;align-items:center;margin-top:10px}.tools.top{margin-top:14px}.tools #q{margin:0;flex:1;min-height:46px}.tools .seg{margin:0;flex:none}.tools .seg button{padding:7px 12px}.tools .cta{flex:none}
+.sel{flex:1;min-height:50px;padding:0 32px 0 14px;border-radius:12px;background:var(--pan) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23a5b4c9' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 12px center;border:1px solid var(--line);color:var(--ink);font:700 16px Inter,sans-serif;appearance:none;-webkit-appearance:none}
+.hint{color:var(--mut);font-size:14px;margin:10px 4px}#plist{margin-top:12px}.seg.full{display:grid;grid-template-columns:1fr 1fr;width:100%}
 /* v2 polish */
 .card{background:var(--pan)}
 button,a.ep{transition:transform .12s ease,opacity .12s ease}
@@ -204,9 +207,9 @@ nav button.on svg{background:color-mix(in srgb,var(--acc) 18%,transparent)}
 <div id="sheet" role="dialog" aria-modal="true" aria-label="Share card" hidden><div class="in"><img id="sheetimg" alt=""><p id="sheetmsg" role="status"></p><div class="acts two"><button class="cta alt" id="sheetx">Close</button><button class="cta" id="sheetgo">Share</button></div></div></div>
 <nav id="nav">
   <button data-v="home"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
-  <button data-v="players"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Players</button>
-  <button data-v="teams"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/></svg>Teams</button>
   <button data-v="games"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>Games</button>
+  <button data-v="stats"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 21v-8M12 21V4M19 21V9"/></svg>Stats</button>
+  <button data-v="rankings"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 6h11M10 12h11M10 18h11M3 5l2-1v5M3 15h3l-3 4h3"/></svg>Rankings</button>
   <button data-v="records"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4h10v4a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6"/></svg>Records</button>
 </nav>
 <script>
@@ -224,7 +227,7 @@ const FPW = {PTS:2,REB:1.2,AST:1.5,STL:3,BLK:3,TO:-1};
 const r1 = n => Math.round(n*10)/10;
 const fpOf = b => r1(Object.entries(FPW).reduce((a, [k, w]) => a + w*b[k], 0) - 0.5*(b['1PA'] + b['2PA'] - b['1PM'] - b['2PM']));   // a miss costs 0.5, so FG% counts
 const KEYS = ['FP','PTS','REB','AST','STL','BLK','TO','1PM','1PA','2PM','2PA'];
-let D, LIVE = {}, scope = 'all', sortKey = 'FP', mode = 'avg', query = '', depth = 0;
+let D, LIVE = {}, scope = 'all', sortKey = 'FP', mode = 'avg', query = '', rkBy = 'prime', depth = 0;
 try { scope = localStorage.getItem('gv-scope') || 'all'; } catch (e) {}
 
 const pct = (m, a) => a ? Math.round(100*m/a) + '%' : '–';
@@ -331,10 +334,13 @@ function gameRow(g) {
 const yt = id => `https://youtu.be/${encodeURIComponent(id)}`;
 const thumb = id => `https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault.jpg`;
 const epRow = x => `<a class="ep" href="${yt(x.yt)}" target="_blank" rel="noopener"><span class="th"><img src="${thumb(x.yt)}" alt="" loading="lazy"></span><span><b>Episode ${esc(x.n)}</b><small>${esc(x.title)} · ${esc(x.date)}</small></span></a>`;
-function teamGrid(e) {
-  return `<div class="teamgrid">${standings(e).map(s => { const t = s.t; return `<button class="tcard" style="background:linear-gradient(160deg,${T(t).color},var(--bg))" data-go="team-${tid(e, t)}">
-    ${logo(t, 'lg')}<h3>${esc(t)}</h3><span class="rec">${s.W}-${s.L}</span>
-    <span class="mini">${e.teams[t].map(id => face(P(id), '')).join('')}</span>${t === e.champion ? '<span class="badge g">🏆 Champions</span>' : ''}</button>`; }).join('')}</div>`;
+const evChips = on => { const c = [...(nextOn() ? [['next', D.next.name]] : []), ...D.events.slice().reverse().map(e => [e.id, e.name])]; return c.length < 2 ? '' : `<div class="sorts">${c.map(([id, n]) => `<button class="chip${id === on ? ' on' : ''}" aria-pressed="${id === on}" data-go="event-${id}">${esc(n.replace(/^Glenvar /, ''))}</button>`).join('')}</div>`; };
+// Primetime rankings. "tiers" = the last spot of each tier in the before-the-games order. Tier 1 is sorted by stats alone, the rest by the blend.
+// Tiers switch off once a second tournament has stats. Recalculates itself when stats change.
+function primeRank() {
+  const {base, weight, tiers} = D.rankings.primetime, all = ranked('all', 'FP', 'avg').filter(x => base.includes(x.p)), st = all.map(x => x.p);
+  const first = new Set(D.games.filter(g => g.box).map(g => g.ev)).size < 2;
+  return base.map((id, i) => { const s = st.indexOf(id) + 1 || i + 1, tier = first && tiers ? tiers.findIndex(n => i < n) + 1 : 0, x = all.find(x => x.p === id); return {id, exp: i + 1, st: s, tier, fp: x ? show(x, 'FP', 'avg') : '–', v: tier === 1 ? s : r1(100*(weight*(i + 1) + (1 - weight)*s))}; }).sort((a, b) => a.tier - b.tier || a.v - b.v || a.st - b.st);
 }
 
 const V = {
@@ -346,7 +352,7 @@ home() {
     <div class="faces">${e.teams[champ].map(id => { const p = P(id); return `<button data-go="player-${slug(id)}">${face(p)}${esc(p.name)}</button>`; }).join('')}</div></div>`
     : `<div class="hero" style="background:linear-gradient(135deg,#20334f,var(--bg))"><div class="lbl">${esc(e.kind)} in progress</div><h1>${esc(e.name)}</h1></div>
        <h2>Standings</h2><div class="card">${standings(e).map((s, i) => `<button class="row" data-go="team-${tid(e, s.t)}"><span class="rk">${i+1}</span>${logo(s.t, 'logo', true)}<span class="n"><b>${esc(s.t)}</b></span><span class="v">${s.W}-${s.L}</span></button>`).join('')}</div>`;
-  h += `<div class="acts two"><button class="cta" data-go="event-${e.id}">Bracket</button><button class="cta alt" data-go="rank-">Rankings</button></div>` + nextCard();
+  h += nextCard();
   h += rulesLine(e) + evNote();
   const eps = (D.episodes || []).filter(x => !x.event || inScope(x.event)).slice().reverse();
   const films = D.games.filter(g => g.video && inScope(g.ev)).reverse();
@@ -357,21 +363,21 @@ home() {
     h += `<button class="card lead" data-go="player-${slug(p.id)}"><span class="k">${n}</span><span class="num">${show(r, k, 'avg')}</span><span class="who">${face(p)}${esc(p.name)}</span></button>`;
   }
   const gs = D.games.filter(g => inScope(g.ev)).reverse();
-  h += `<button class="card lead" data-go="records" style="justify-items:center;align-content:center"><span class="k">See all</span><span class="num">›</span></button></div>
-    <h2>Latest games</h2><div class="card">${gs.slice(0, 3).map(gameRow).join('')}${gs.length > 3 ? `<div class="extra" id="more" hidden>${gs.slice(3).map(gameRow).join('')}</div><button class="morebtn" data-more aria-expanded="false" aria-controls="more"><span>Show all ${gs.length} games</span><i aria-hidden="true">⌄</i></button>` : ''}</div>`;
+  h += `<button class="card lead" data-go="stats" style="justify-items:center;align-content:center"><span class="k">See all</span><span class="num">›</span></button></div>
+    <h2>Latest games</h2><div class="card">${gs.slice(0, 3).map(gameRow).join('')}${gs.length > 3 ? '<button class="morebtn" data-go="games">Bracket and all games ›</button>' : ''}</div>`;
   return h + `<p class="foot">Updated ${esc(D.updated)} · Every number comes from the play-by-play logs</p>`;
 },
-players() {
+stats() {
   const keys = [...STATS, ['TO','Turnovers'], ...PCTS, ['W','Wins']];
   const rk = x => !!fair(x, mode, sortKey) && enough(x, sortKey);
   const list = Object.values(totals(scope)).sort((a, b) => rk(b) - rk(a) || val(b, sortKey) - val(a, sortKey) || byName(a, b));
-  return `<input id="q" type="search" placeholder="Search players" value="${esc(query)}" autocomplete="off">
-    <div class="sorts">${keys.map(([k, n]) => `<button class="chip${k === sortKey ? ' on' : ''}" aria-pressed="${k === sortKey}" data-sort="${k}">${n}</button>`).join('')}</div>
-    <div class="acts two"><button class="cta" data-go="vs-">Player vs player</button><button class="cta alt" data-go="rank-">Power rankings</button></div><div class="acts">${modeSeg()}</div>${mode === 'avg' ? `<p class="empty">Per game needs ${MINGP}+ games with stats to be ranked.</p>` : ''}${sortKey === 'FP' ? fpHow() : ''}${PCT[sortKey] ? `<p class="empty">${{FG:'Every shot counts, 1s and 2s.', IN:'1-pointers only.', OUT:'2-pointers only.'}[sortKey]} Needs ${PCT[sortKey][2]}+ shots to be ranked.</p>` : ''}
+  return `<div class="tools top"><input id="q" type="search" placeholder="Search players" value="${esc(query)}" autocomplete="off"><button class="cta alt" data-go="vs-">Compare</button></div>
+    <div class="tools"><select id="sortby" class="sel" aria-label="Sort by">${keys.map(([k, n]) => `<option value="${k}"${k === sortKey ? ' selected' : ''}>${n}</option>`).join('')}</select>${modeSeg()}</div>
+    ${PCT[sortKey] ? `<p class="hint">${{FG:'Every shot, 1s and 2s.', IN:'1-pointers only.', OUT:'2-pointers only.'}[sortKey]} ${PCT[sortKey][2]}+ shots to be ranked.</p>` : mode === 'avg' && sortKey !== 'W' && list.some(x => !rk(x)) ? `<p class="hint">${MINGP}+ games with stats to be ranked.</p>` : ''}
     <div class="card" id="plist">${list.map((x, i) => { const p = P(x.p);
       return `<button class="row" data-go="player-${slug(p.id)}" ${rk(x) ? '' : ' data-nr="1"'} data-name="${esc((p.name + ' ' + p.full + ' ' + p.nick).toLowerCase())}">
       <span class="rk">${rk(x) ? i+1 : '–'}</span>${face(p)}<span class="n"><b>${esc(p.name)}${rook(p.id)}</b><small>${esc(x.t)} · ${x.G} game${x.G > 1 ? 's' : ''}</small></span>
-      <span class="v">${show(x, sortKey)}<small>${esc(PCT[sortKey] ? `${x[PCT[sortKey][0]]}/${x[PCT[sortKey][1]]} shots` : sortKey === 'FP' ? 'Fantasy' : LBL[sortKey] || sortKey)}</small></span></button>`; }).join('')}<p class="empty" id="noq" hidden>No players match that search.</p></div>`;
+      <span class="v">${show(x, sortKey)}<small>${esc(PCT[sortKey] ? `${x[PCT[sortKey][0]]}/${x[PCT[sortKey][1]]} shots` : sortKey === 'FP' ? 'Fantasy' : LBL[sortKey] || sortKey)}</small></span></button>`; }).join('')}<p class="empty" id="noq" hidden>No players match that search.</p></div>${sortKey === 'FP' ? fpHow() : ''}`;
 },
 player(id) {
   const p = D.players.find(p => slug(p.id) === id); if (!p) return '<p class="empty">Player not found.</p>';
@@ -427,29 +433,25 @@ vs(arg) {
 },
 event(id) {
   if (id === 'next' && D.next) { const n = D.next, days = n.date ? Math.ceil((new Date(n.date) - Date.now())/864e5) : 0;
-    return `<div class="hero evh"><img src="img/glenvar.webp" alt=""><span><span class="lbl">Up next</span><h1>${esc(n.name)}</h1><span class="lbl">${esc(nextWhen(n))}${days > 0 ? ` · ${days} days to go` : ''}</span></span></div>
+    return `${evChips('next')}<div class="hero evh"><img src="img/glenvar.webp" alt=""><span><span class="lbl">Up next</span><h1>${esc(n.name)}</h1><span class="lbl">${esc(nextWhen(n))}${days > 0 ? ` · ${days} days to go` : ''}</span></span></div>
     <h2>Bracket</h2>${bracket(null)}<p class="empty">Teams go in after pool play.</p>
     <h2>Draft</h2><div class="card"><p class="empty">New teams, new players. The draft shows up here once it happens.</p></div>`; }
   const e = D.events.find(e => e.id === id); if (!e) return '<p class="empty">Tournament not found.</p>';
   const gs = D.games.filter(g => g.ev === e.name), st = standings(e);
-  return `<div class="hero evh"><img${e.logo ? ' class="ev"' : ''} src="${esc(e.logo || 'img/glenvar.webp')}" alt=""><span><span class="lbl">${esc(e.date)} · ${esc(e.format)}</span><h1>${esc(e.name)}</h1><span class="lbl">${e.champion ? `Champions: ${esc(e.champion)}` : 'In progress'}</span></span></div>
+  return `${evChips(e.id)}<div class="hero evh"><img${e.logo ? ' class="ev"' : ''} src="${esc(e.logo || 'img/glenvar.webp')}" alt=""><span><span class="lbl">${esc(e.date)} · ${esc(e.format)}</span><h1>${esc(e.name)}</h1><span class="lbl">${e.champion ? `Champions: ${esc(e.champion)}` : 'In progress'}</span></span></div>
     ${liveCard(e)}${e.kind === 'Tournament' ? `<h2>Bracket</h2>${bracket(e)}` : ''}
-    <h2>Standings</h2><div class="card">${st.map((s, i) => `<button class="row" data-go="team-${tid(e, s.t)}"><span class="rk">${i+1}</span>${logo(s.t, 'logo', true)}<span class="n"><b>${esc(s.t)}</b><small>${e.teams[s.t].map(p => esc(P(p).name)).join(', ')}</small></span><span class="v">${s.W}-${s.L}</span></button>`).join('')}</div>
-    ${e.draft && e.draft.length ? `<h2>Draft</h2><div class="pk1">${e.draft.map(([p, t], i) => `<button data-go="player-${slug(p)}" style="--tc:${T(t).color}"><small>Pick ${i+1}</small>${face(P(p))}${esc(P(p).name)}<small>${esc(t)}</small></button>`).join('')}</div>` : ''}
-    ${gs.length ? `<h2>Games</h2><div class="card">${gs.slice().reverse().map(gameRow).join('')}</div>` : ''}`;
+    <h2>Teams</h2><div class="card">${st.map((s, i) => `<button class="row" data-go="team-${tid(e, s.t)}"><span class="rk">${i+1}</span>${logo(s.t, 'logo', true)}<span class="n"><b>${esc(s.t)}</b><small>${e.teams[s.t].map(p => esc(P(p).name)).join(', ')}</small></span><span class="v">${s.W}-${s.L}</span></button>`).join('')}</div>
+    ${gs.length ? `<h2>Games</h2><div class="card">${gs.slice().reverse().map(gameRow).join('')}</div>` : ''}
+    ${e.draft && e.draft.length ? `<h2>Draft</h2><div class="pk1">${e.draft.map(([p, t], i) => `<button data-go="player-${slug(p)}" style="--tc:${T(t).color}"><small>Pick ${i+1}</small>${face(P(p))}${esc(P(p).name)}<small>${esc(t)}</small></button>`).join('')}</div>` : ''}`;
 },
-rank(which) {
+rankings() {
   const R = D.rankings; if (!R) return '<p class="empty">No rankings yet.</p>';
-  const cl = which === 'claude', x = cl ? R.claude : R.consensus, e = D.events[0], pick = id => (e.draft || []).findIndex(d => d[0] === id) + 1;
-  const row = (id, i, sub) => { const p = P(id), n = (p ? p.name : id); return `<${p ? `button data-go="player-${slug(id)}"` : 'div'} class="row"><span class="rk">${i+1}</span>${face(p || {name: n})}<span class="n"><b>${esc(n)}</b><small class="why">${esc(sub)}</small></span></${p ? 'button' : 'div'}>`; };
-  return `<div class="acts"><div class="seg"><button data-go="rank-" aria-pressed="${!cl}" class="${cl ? '' : 'on'}">Consensus</button><button data-go="rank-claude" aria-pressed="${cl}" class="${cl ? 'on' : ''}">Claude</button></div></div>
-    <h2>${esc(x.title)}</h2><p class="empty" style="text-align:left;padding:0 0 10px">${esc(x.by)}</p>
-    <div class="card">${cl ? x.list.map((y, i) => row(y.p, i, y.why)).join('') : x.list.map((id, i) => row(id, i, P(id) ? (pick(id) ? `Drafted #${pick(id)}` : '') : "Didn't play")).join('')}</div>${x.next ? `<div class="note">${esc(x.next)}</div>` : ''}`;
-},
-teams() {
-  const evs = scopeEvents().slice().reverse();
-  return evs.map(e => `<h2>${esc(e.name)} <small class="fmt">${esc(e.format)}${e.kind !== 'Tournament' ? ' · ' + esc(e.kind) : ''}</small></h2>${teamGrid(e)}`).join('')
-    + (evs.length > 1 ? '<p class="foot">Teams are re-drafted every tournament, so each one has its own teams.</p>' : '');
+  const cl = rkBy === 'prime', x = cl ? R.primetime : R.consensus, e = D.events[0], pick = id => (e.draft || []).findIndex(d => d[0] === id) + 1;
+  const row = (id, i, sub, v) => { const p = P(id), n = (p ? p.name : id); return `<${p ? `button data-go="player-${slug(id)}"` : 'div'} class="row"><span class="rk">${i+1}</span>${face(p || {name: n})}<span class="n"><b>${esc(n)}</b><small>${esc(sub)}</small></span>${v ? `<span class="v">${v}</span>` : ''}</${p ? 'button' : 'div'}>`; };
+  const seg = (k, n) => `<button data-rk="${k}" aria-pressed="${rkBy === k}" class="${rkBy === k ? 'on' : ''}">${n}</button>`;
+  return `<div class="acts"><div class="seg full">${seg('prime', 'Primetime')}${seg('group', 'Group vote')}</div></div>
+    <p class="hint">${esc(x.by)}</p>
+    ${cl ? (() => { const r = primeRank(); return [...new Set(r.map(y => y.tier))].map(t => `${t ? `<h2>Tier ${t}</h2>` : ''}<div class="card">${r.map((y, i) => y.tier === t ? row(y.id, i, `Before the games: #${y.exp}`, y.fp) : '').join('')}</div>`).join(''); })() : `<div class="card">` + x.list.map((id, i) => row(id, i, P(id) ? (pick(id) ? `Drafted #${pick(id)}` : '') : "Didn't play")).join('') + '</div>'}${x.how ? `<details class="how"><summary>How this works</summary><p>${esc(x.how)}</p></details>` : ''}${x.next ? `<div class="note">${esc(x.next)}</div>` : ''}`;
 },
 team(id) {
   const [e, t] = findTeam(id); if (!e) return '<p class="empty">Team not found.</p>';
@@ -464,10 +466,7 @@ team(id) {
       return `<tr><td class="pl"><button data-go="player-${slug(id)}">${esc(p.name)}${rook(id, e)}${sub ? '<small>Sub</small>' : ''}</button></td><td>${x.G||0}</td>${['PTS','REB','AST','STL','BLK'].map(k => `<td>${x.GP ? show(x, k) : 0}</td>`).join('')}</tr>`; }).join('')}
     </tbody></table></div><h2>Games</h2><div class="card">${gs.slice().reverse().map(gameRow).join('')}</div>`;
 },
-games() {
-  return scopeEvents().slice().reverse().map(e => `<h2>${esc(e.name)} <small class="fmt">${esc(e.format)}</small></h2>
-    <div class="card">${D.games.filter(g => g.ev === e.name).slice().reverse().map(gameRow).join('')}</div>`).join('');
-},
+games() { return V.event(D.events[D.events.length - 1].id); },
 game(id) {
   const g = D.games.find(g => gid(g) === id); if (!g) return '<p class="empty">Game not found.</p>';
   const e = E(g.ev);
@@ -491,11 +490,6 @@ records() {
     <span class="n"><b>${esc(x.champion)}</b><small>${esc(x.name)} champions · ${esc(x.format)} · beat the ${esc(x.runner_up)}${x.mvp ? ' · MVP ' + esc(x.mvp) : ' · MVP to be announced'}</small></span></button>`
     : `<div class="row"><span class="n"><b>${esc(x.name)}</b><small>In progress</small></span></div>`).join('')}</div>`;
   h += evNote() + `<h2>Record holders <small class="fmt">${esc(scopeName())}</small></h2><div class="card">${records(scope).map(r => `<div class="row"><span class="n"><b>${esc(r.name)}</b><small>${r.holders.map(id => esc(P(id).name)).join(', ')}${r.ctx ? ' · ' + esc(r.ctx) : ''}</small></span><span class="v">${esc(r.v)}</span></div>`).join('')}</div>`;
-  h += `<h2>Top 5</h2>` + fpHow();
-  for (const [k, n] of [...STATS, ...Object.entries(PCT).map(([k, v]) => [k, `${{FG:'Field goal %', IN:'Inside % (1-pointers)', OUT:'Outside % (2-pointers)'}[k]} · ${v[2]}+ shots`])]) {
-    const r = ranked(scope, k, 'tot').slice(0, 5);
-    h += `<h3 style="margin:16px 0 6px">${n}</h3><div class="card">${r.map((x, i) => { const p = P(x.p); return `<button class="row" data-go="player-${slug(p.id)}"><span class="rk">${i+1}</span>${face(p)}<span class="n"><b>${esc(p.name)}</b><small>${esc(x.t)}</small></span><span class="v">${show(x, k, 'tot')}</span></button>`; }).join('')}</div>`;
-  }
   return h;
 }
 };
@@ -621,22 +615,23 @@ function records(sc) {
   return out;
 }
 
-const TOP = ['home', 'players', 'teams', 'games', 'records'];
-const NAMES = {home: 'Glenvar Database', players: 'Players', teams: 'Teams', games: 'Games', records: 'Records'};
+const TOP = ['home', 'games', 'stats', 'rankings', 'records'];
+const OLD = {players: 'stats', teams: 'games', 'rank-': 'rankings', 'rank-claude': 'rankings'};   // links saved before the tabs changed
+const NAMES = {home: 'Glenvar Database', games: 'Games', stats: 'Stats', rankings: 'Power rankings', records: 'Records'};
 function render() {
-  const h = location.hash.slice(1) || 'home';
+  let h = location.hash.slice(1) || 'home'; h = OLD[h] || h;
   const [kind, ...rest] = h.split('-'); const arg = rest.join('-');
   const top = TOP.includes(h) ? h : null;
-  const base = top || ({vs: 'players', rank: 'players', event: 'home', player: 'players', team: 'teams', game: 'games'})[kind] || 'home';
+  const base = top || ({vs: 'stats', event: 'games', player: 'stats', team: 'games', game: 'games'})[kind] || 'home';
   let html;
   try { html = top ? V[top]() : V[kind] ? V[kind](arg) : V.home(); } catch (err) { html = `<p class="empty">Something went wrong: ${esc(err.message)}</p>`; }
   const v = $('#view'); v.innerHTML = html; v.classList.remove('in'); void v.offsetWidth; v.classList.add('in');
   const pl = kind === 'player' && D.players.find(p => slug(p.id) === arg), tm = kind === 'team' && findTeam(arg)[1], gm = kind === 'game' && D.games.find(g => gid(g) === arg);
-  const ev = kind === 'event' ? D.events.find(e => e.id === arg) : kind === 'team' ? findTeam(arg)[0] : gm ? E(gm.ev) : null, th = kind === 'event' && arg === 'next' ? D.next && D.next.theme : ev && ev.theme;
-  document.documentElement.dataset.theme = !top && th || '';   // tournament pages wear their own colors; everything else stays navy
-  $('#title').textContent = top ? NAMES[top] : kind === 'vs' ? (vsNow.length > 2 ? 'Compare players' : 'Player vs player') : pl ? pl.name : tm ? tm : gm ? GL(gm.lab) : kind === 'rank' ? 'Power rankings' : kind === 'event' ? (ev ? ev.name : arg === 'next' && D.next ? D.next.name : 'Tournament') : 'Glenvar Database';
+  const ev = h === 'games' ? D.events[D.events.length - 1] : kind === 'event' ? D.events.find(e => e.id === arg) : kind === 'team' ? findTeam(arg)[0] : gm ? E(gm.ev) : null, th = kind === 'event' && arg === 'next' ? D.next && D.next.theme : ev && ev.theme;
+  document.documentElement.dataset.theme = (!top || h === 'games') && th || '';   // tournament pages wear their own colors; everything else stays navy
+  $('#title').textContent = top ? NAMES[top] : kind === 'vs' ? (vsNow.length > 2 ? 'Compare players' : 'Player vs player') : pl ? pl.name : tm ? tm : gm ? GL(gm.lab) : kind === 'event' ? (ev ? ev.name : arg === 'next' && D.next ? D.next.name : 'Tournament') : 'Glenvar Database';
   $('#back').classList.toggle('on', !top && h !== 'home');
-  scopeBar(!['game', 'team', 'event', 'rank'].includes(kind));
+  scopeBar(!['game', 'games', 'team', 'event', 'rankings'].includes(kind));
   document.documentElement.style.setProperty('--hh', document.querySelector('header').offsetHeight + 'px');
   document.querySelectorAll('#nav button').forEach(b => { b.classList.toggle('on', b.dataset.v === base); b.toggleAttribute('aria-current', b.dataset.v === base); });
   window._base = base;
@@ -656,18 +651,17 @@ document.addEventListener('click', ev => {
   else if (b.dataset.vsrm) vsGo(vsNow.filter((x, i) => i !== +b.dataset.vsrm).map(x => slug(x.p)));
   else if (b.id === 'sheetx') closeCard();
   else if (b.id === 'sheetgo') shareCard();
-  else if ('fp' in b.dataset) { sortKey = 'FP'; go('players'); }
+  else if ('fp' in b.dataset) { sortKey = 'FP'; go('stats'); }
   else if (b.dataset.go) go(b.dataset.go);
   else if (b.dataset.v) go(b.dataset.v);
-  else if (b.dataset.sort) { sortKey = b.dataset.sort; render(); }
+  else if (b.dataset.rk) { rkBy = b.dataset.rk; render(); }
   else if (b.dataset.mode) { mode = b.dataset.mode; render(); }
-  else if ('more' in b.dataset) { const x = $('#more'), on = x.hidden; x.hidden = !on; b.setAttribute('aria-expanded', on); b.querySelector('span').textContent = on ? 'Show less' : `Show all ${x.children.length + 3} games`; }
   else if (b.id === 'back') { if (depth > 0) { depth--; history.back(); } else go(window._base || 'home'); }
 });
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('#sheet').hidden) closeCard(); });
 document.addEventListener('change', ev => { const d = ev.target.dataset.vs;
   if (d != null) { const ids = vsNow.map(x => slug(x.p)); const j = ids.indexOf(ev.target.value); if (j >= 0) ids[j] = ids[d]; ids[d] = ev.target.value; vsGo(ids); return; }
-  if ('vsadd' in ev.target.dataset) { if (ev.target.value) vsGo([...vsNow.map(x => slug(x.p)), ev.target.value]); return; } if (ev.target.id === 'sc') { scope = ev.target.value; try { localStorage.setItem('gv-scope', scope); } catch (e) {} render(); } });
+  if ('vsadd' in ev.target.dataset) { if (ev.target.value) vsGo([...vsNow.map(x => slug(x.p)), ev.target.value]); return; } if (ev.target.id === 'sortby') { sortKey = ev.target.value; render(); $('#sortby').focus(); return; } if (ev.target.id === 'sc') { scope = ev.target.value; try { localStorage.setItem('gv-scope', scope); } catch (e) {} render(); } });
 document.addEventListener('input', ev => { if (ev.target.id === 'q') filter(ev.target.value); });
 addEventListener('hashchange', () => { if (!$('#sheet').hidden) closeCard(); render(); const k = location.hash.slice(1) || 'home'; scrollTo(0, fwd ? 0 : SCR[k] || 0); fwd = false; });
 addEventListener('popstate', () => { SCR[location.hash.slice(1) || 'home'] ??= 0; });
@@ -675,7 +669,7 @@ addEventListener('popstate', () => { SCR[location.hash.slice(1) || 'home'] ??= 0
 let liveRaw = '{}';
 async function pollLive() {   // tournament day: live.json is the only file that changes
   try { const t = await (await fetch('live.json?t=' + Date.now(), {cache: 'no-store'})).text(), j = JSON.parse(t);
-    if (t !== liveRaw) { liveRaw = t; LIVE = j; if (/^(home|event-.*)?$/.test(location.hash.slice(1)) && $('#sheet').hidden) { const y = scrollY; render(); scrollTo(0, y); } } } catch (e) {}
+    if (t !== liveRaw) { liveRaw = t; LIVE = j; if (/^(home|games|event-.*)?$/.test(location.hash.slice(1)) && $('#sheet').hidden) { const y = scrollY; render(); scrollTo(0, y); } } } catch (e) {}
 }
 setInterval(() => { if (D && !document.hidden) pollLive(); }, 30000);
 document.addEventListener('visibilitychange', () => { if (D && !document.hidden) pollLive(); });
