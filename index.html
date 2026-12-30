@@ -23,7 +23,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}button,a,select,summary{touch-action:manipulation}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 h1,h2,h3{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;letter-spacing:.5px;margin:0;line-height:1.05}
 h1{font-size:40px}h2{font-size:28px;margin:26px 0 10px}h3{font-size:22px}
@@ -724,9 +724,11 @@ document.addEventListener('click', ev => {
   else if (b.id === 'back') { if (depth > 0) { depth--; history.back(); } else go(window._base || 'home'); }
 });
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('#sheet').hidden) closeCard(); });
+let byKeys = false;   // keyboard users keep their place; on a phone, focusing a menu makes the iPhone open it again
+addEventListener('keydown', () => { byKeys = true; }, true); addEventListener('pointerdown', () => { byKeys = false; }, true); addEventListener('touchstart', () => { byKeys = false; }, {capture: true, passive: true});
 document.addEventListener('change', ev => { const d = ev.target.dataset.vs;
   if (d != null) { const ids = vsNow.map(x => slug(x.p)); const j = ids.indexOf(ev.target.value); if (j >= 0) ids[j] = ids[d]; ids[d] = ev.target.value; vsGo(ids); return; }
-  if ('vsadd' in ev.target.dataset) { if (ev.target.value) vsGo([...vsNow.map(x => slug(x.p)), ev.target.value]); return; } if (ev.target.id === 'sortby') { sortKey = ev.target.value; render(); $('#sortby').focus(); return; } if (ev.target.id === 'sc') { scope = ev.target.value; try { localStorage.setItem('gv-scope', scope); } catch (e) {} render(); } });
+  if ('vsadd' in ev.target.dataset) { if (ev.target.value) vsGo([...vsNow.map(x => slug(x.p)), ev.target.value]); return; } if (ev.target.id === 'sortby') { sortKey = ev.target.value; render(true); if (byKeys) $('#sortby').focus(); return; } if (ev.target.id === 'sc') { scope = ev.target.value; try { localStorage.setItem('gv-scope', scope); } catch (e) {} render(); } });
 document.addEventListener('input', ev => { if (ev.target.id === 'q') filter(ev.target.value); });
 addEventListener('hashchange', () => { if (!$('#sheet').hidden) closeCard(); render(); const k = location.hash.slice(1) || 'home'; scrollTo(0, fwd ? 0 : SCR[k] || 0); fwd = false; });
 addEventListener('popstate', () => { SCR[location.hash.slice(1) || 'home'] ??= 0; });
