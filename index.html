@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Glenvar Database</title>
+<title>Glenvar App</title>
 <meta name="claude:search" content="A phone app for a backyard basketball league's stats. Tap through all-time and tournament leaders, team pages, box scores and a profile for every player with game logs and shooting. Dark, sports-app style, like a fantasy league or stats app.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="apple-touch-icon" href="img/icon-180.png">
@@ -214,7 +214,7 @@ nav button.on svg{background:color-mix(in srgb,var(--acc) 18%,transparent)}
 <header>
   <button class="back" id="back" aria-label="Back">‹</button>
   <img src="img/glenvar.webp" alt="">
-  <div class="t" id="title">Glenvar Database</div>
+  <div class="t" id="title">Glenvar App</div>
 </header>
 <div id="scope"></div>
 <main id="view"><div class="skel" aria-label="Loading stats"></div><div class="skel" style="height:120px"></div></main>
@@ -548,7 +548,7 @@ async function base() {
   g.fillStyle = '#0b1626'; g.fillRect(0, 0, 1080, 1350);
   const txt = (s, x, y, size, o = {}) => { const f = z => `${o.w ? o.w + ' ' : ''}${z}px ${o.w ? 'Inter, sans-serif' : '"Bebas Neue", Impact, sans-serif'}`; g.font = f(size); while (o.max && g.measureText(s).width > o.max && size > 20) g.font = f(size -= 4); g.fillStyle = o.c || '#f3f4f6'; g.textAlign = o.a || 'left'; g.fillText(s, x, y); };
   const lg = await img('img/glenvar.webp');
-  const head = () => { if (lg) g.drawImage(lg, 60, 50, 108, 110); txt('GLENVAR DATABASE', 188, 122, 58); txt(scopeName(), 1020, 120, 34, {w: 600, a: 'right', max: 400}); };
+  const head = () => { if (lg) g.drawImage(lg, 60, 50, 108, 110); txt('GLENVAR APP', 188, 122, 58); txt(scopeName(), 1020, 120, 34, {w: 600, a: 'right', max: 400}); };
   const foot = () => txt('glenvar.github.io', 540, 1310, 32, {w: 600, a: 'center', c: '#a5b4c9'});
   const box = (x, y, w, h) => { g.fillStyle = '#15243a'; g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, 28); else g.rect(x, y, w, h); g.fill(); };
   const wash = (x, w, col) => { const l = g.createLinearGradient(0, 0, 0, 900); l.addColorStop(0, col); l.addColorStop(1, '#0b1626'); g.fillStyle = l; g.fillRect(x, 0, w, 900); };
@@ -631,7 +631,7 @@ function records(sc) {
 
 const TOP = ['home', 'games', 'stats', 'rankings', 'records'];
 const OLD = {players: 'stats', teams: 'games', 'rank-': 'rankings', 'rank-claude': 'rankings'};   // links saved before the tabs changed
-const NAMES = {home: 'Glenvar Database', games: 'Games', stats: 'Stats', rankings: 'Power rankings', records: 'Records'};
+const NAMES = {home: 'Glenvar App', games: 'Games', stats: 'Stats', rankings: 'Power rankings', records: 'Records'};
 /* scoreboard roll: the real digit stays in the page, a strip of 6 digits rolls over it once */
 function roll(el) {
   const n = el && el.firstChild; if (!n || n.nodeType !== 3 || !/\d/.test(n.data)) return;
@@ -661,7 +661,7 @@ function render(quiet) {
   const pl = kind === 'player' && D.players.find(p => slug(p.id) === arg), tm = kind === 'team' && findTeam(arg)[1], gm = kind === 'game' && D.games.find(g => gid(g) === arg);
   const ev = h === 'games' ? D.events[D.events.length - 1] : kind === 'event' ? D.events.find(e => e.id === arg) : kind === 'team' ? findTeam(arg)[0] : gm ? E(gm.ev) : null, th = kind === 'event' && arg === 'next' ? D.next && D.next.theme : ev && ev.theme;
   document.documentElement.dataset.theme = (!top || h === 'games') && th || '';   // tournament pages wear their own colors; everything else stays navy
-  $('#title').textContent = top ? NAMES[top] : kind === 'vs' ? (vsNow.length > 2 ? 'Compare players' : 'Player vs player') : pl ? pl.name : tm ? tm : gm ? GL(gm.lab) : kind === 'event' ? (ev ? ev.name : arg === 'next' && D.next ? D.next.name : 'Tournament') : 'Glenvar Database';
+  $('#title').textContent = top ? NAMES[top] : kind === 'vs' ? (vsNow.length > 2 ? 'Compare players' : 'Player vs player') : pl ? pl.name : tm ? tm : gm ? GL(gm.lab) : kind === 'event' ? (ev ? ev.name : arg === 'next' && D.next ? D.next.name : 'Tournament') : 'Glenvar App';
   $('#back').classList.toggle('on', !top && h !== 'home');
   scopeBar(!['game', 'games', 'team', 'event', 'rankings'].includes(kind));
   document.documentElement.style.setProperty('--hh', document.querySelector('header').offsetHeight + 'px');
