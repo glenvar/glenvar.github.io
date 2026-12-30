@@ -191,6 +191,8 @@ nav button.on svg{background:color-mix(in srgb,var(--acc) 18%,transparent)}
 .vsb{position:relative;height:8px;border-radius:99px;background:var(--pan2);margin-top:6px;overflow:hidden}.vsb i{position:absolute;right:50%;top:0;bottom:0;background:#5a6f8f}.vsb i.r{right:auto;left:50%}.vsb i.on{background:var(--acc)}
 #sheet{position:fixed;inset:0;z-index:20;background:#000c;display:grid;place-items:center;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px calc(env(safe-area-inset-bottom,0px) + 12px)}#sheet .in{width:min(100%,420px)}#sheet img{display:block;width:100%;max-height:74vh;object-fit:contain;border-radius:18px}#sheet img:not([src]){visibility:hidden;aspect-ratio:4/5}#sheetmsg{text-align:center;margin:8px 0 0;min-height:22px;font-size:14px}
 .ply{margin-top:14px;scroll-margin:calc(var(--hh,60px) + 10px) 0 calc(96px + env(safe-area-inset-bottom,0px))}.watch+.ply,.ply+.watch{margin-top:14px}.ply iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:14px;background:#000}
+.tick{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;margin-top:8px;padding:8px 12px;border-radius:14px;background:var(--pan);border:1px solid var(--line)}
+.tick .side{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px}.tick .side:last-child{flex-direction:row-reverse}.tick .logo{width:32px;height:32px}.tick .pts{display:flex;align-items:center;gap:10px;font:400 44px/1 "Bebas Neue",Impact,sans-serif}.tick .pts i{font-style:normal;font-size:28px;color:var(--mut)}.tick .pts b{font-weight:400;min-width:36px;text-align:center}
 .plyb{display:flex;align-items:center;gap:8px;margin-top:4px}.plyb b{flex:1;font-size:15px;line-height:1.25}.plyb a,.plyb button{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 8px;font-size:14px;font-weight:600;color:var(--mut)}
 .ftag{color:var(--acc);font-weight:700}
 .skel{height:180px;border-radius:20px;margin-top:14px;background:linear-gradient(90deg,var(--pan) 30%,var(--pan2) 50%,var(--pan) 70%);background-size:300% 100%;animation:sh 1.2s linear infinite}
@@ -682,11 +684,28 @@ function playVideo(a) {
   const id = new URL(a.href).pathname.slice(1), spot = a.closest('.film,.watch,.card') || a, b = a.querySelectorAll('b'), kind = a.querySelector('.kind');
   const name = (kind && /EPISODE/.test(kind.textContent) ? kind.textContent.replace('EPISODE', 'Episode') + ': ' : '') + (spot.matches('.film') ? $('#title').textContent : b[0] ? b[0].textContent : 'Video');
   stopVideo();
+  const g = D.games.find(x => x.video === id && x.ticks);
   const p = document.createElement('div'); p.className = 'ply';
-  p.innerHTML = `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(id)}?autoplay=1&playsinline=1&rel=0" title="${esc(name)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+  p.innerHTML = `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(id)}?autoplay=1&playsinline=1&rel=0${g ? `&enablejsapi=1&origin=${encodeURIComponent(location.origin)}` : ''}" title="${esc(name)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>${g ? `<div class="tick" aria-label="Score at this point in the video"><span class="side">${logo(g.w)}${esc(g.w)}</span><span class="pts"><b>0</b><i>–</i><b>0</b></span><span class="side">${logo(g.l)}${esc(g.l)}</span></div>` : ''}
     <div class="plyb"><b>${esc(name)}</b><a class="ytl" href="${yt(id)}" target="_blank" rel="noopener">Open in YouTube</a><button data-stop>Close</button></div>`;
   spot.before(p); if (spot.matches('.film')) spot.hidden = true;
   p.scrollIntoView({block: 'nearest'});
+  if (g) ticker(p, g);
+}
+/* score bar under the film: YouTube tells us the second it's on, the basket times tell us the score. Works when you skip around too. */
+function ticker(p, g) {
+  const f = p.querySelector('iframe'), out = p.querySelectorAll('.pts b'); let now = '0,0';
+  const hello = () => f.contentWindow && f.contentWindow.postMessage('{"event":"listening","id":"gv"}', 'https://www.youtube.com');
+  const hear = ev => {
+    if (!p.isConnected) { removeEventListener('message', hear); return; }
+    if (ev.source !== f.contentWindow || ev.origin !== 'https://www.youtube.com') return;
+    let t; try { t = JSON.parse(ev.data).info.currentTime; } catch (e) { return; } if (typeof t !== 'number') return;
+    clearInterval(hi); const s = g.ticks.filter(x => x[0] <= t).pop() || [0, 0, 0];
+    if (now === s.slice(1).join()) return; now = s.slice(1).join();
+    out.forEach((o, i) => { if (o.textContent !== String(s[i + 1])) { o.textContent = s[i + 1]; roll(o); } });
+  };
+  addEventListener('message', hear); f.addEventListener('load', hello);
+  const hi = setInterval(() => p.isConnected ? hello() : clearInterval(hi), 500);
 }
 document.addEventListener('click', ev => {
   const a = ev.target.closest('a[href^="https://youtu.be/"]:not(.ytl)');
