@@ -463,7 +463,7 @@ rankings() {
   const cl = rkBy === 'prime', x = cl ? R.primetime : R.consensus, e = D.events[0], pick = id => (e.draft || []).findIndex(d => d[0] === id) + 1;
   const row = (id, i, sub, v) => { const p = P(id), n = (p ? p.name : id); return `<${p ? `button data-go="player-${slug(id)}"` : 'div'} class="row"><span class="rk">${i+1}</span>${face(p || {name: n})}<span class="n"><b>${esc(n)}</b><small>${esc(sub)}</small></span>${v ? `<span class="v">${v}</span>` : ''}</${p ? 'button' : 'div'}>`; };
   const seg = (k, n) => `<button data-rk="${k}" aria-pressed="${rkBy === k}" class="${rkBy === k ? 'on' : ''}">${n}</button>`;
-  return `<div class="acts"><div class="seg full">${seg('prime', 'Primetime')}${seg('group', 'Group vote')}</div></div>
+  return `<div class="acts"><div class="seg full">${seg('prime', 'Primetime')}${seg('group', 'Consensus')}</div></div>
     <p class="hint">${esc(x.by)}</p>
     ${cl ? (() => { const r = primeRank(); return [...new Set(r.map(y => y.tier))].map(t => `${t ? `<h2>Tier ${t}</h2>` : ''}<div class="card">${r.map((y, i) => y.tier === t ? row(y.id, i, `Before the games: #${y.exp}`, y.fp) : '').join('')}</div>`).join(''); })() : `<div class="card">` + x.list.map((id, i) => row(id, i, P(id) ? (pick(id) ? `Drafted #${pick(id)}` : '') : "Didn't play")).join('') + '</div>'}${x.how ? `<details class="how"><summary>How this works</summary><p>${esc(x.how)}</p></details>` : ''}${x.next ? `<div class="note">${esc(x.next)}</div>` : ''}`;
 },
