@@ -88,7 +88,7 @@ nav button.on{color:var(--acc)}
 .hero .faces{display:flex;gap:6px;flex-wrap:wrap}
 .hero .faces button{display:grid;justify-items:center;gap:4px;font-size:13px;font-weight:600}
 .hero .faces img{width:58px;height:58px;border:2px solid #fff6}
-.hero .big{position:absolute;right:-18px;top:-10px;width:150px;opacity:.95}
+.hero .big{position:absolute;right:-18px;top:-10px;width:150px;opacity:.95}.hero:has(.faces) .big{width:122px;right:-10px}
 .scroller{scroll-padding-inline:16px;mask-image:linear-gradient(90deg,#000 85%,transparent);-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin:0 -16px;padding-inline:16px}
 .lead{flex:none;width:150px;scroll-snap-align:start;text-align:left;display:grid;gap:6px}
 .lead .k{font-size:13px;color:var(--mut);font-weight:700}
@@ -115,7 +115,9 @@ nav button.on{color:var(--acc)}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .tile{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}
 .tile b{display:block;font-family:"Bebas Neue",Impact,sans-serif;font-size:32px;font-weight:400;line-height:1}
-.tile small{font-size:13px;color:var(--mut);font-weight:600}
+.lockd{position:relative;margin-top:14px}.gh{display:block;height:15px;border-radius:8px;background:var(--mut);opacity:.55;filter:blur(5px)}.gh.s{height:10px;margin-top:8px;opacity:.35}.gh.c{width:44px;height:44px;border-radius:50%;flex:none;opacity:.45}
+.lk{position:absolute;left:50%;top:210px;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:6px;width:min(300px,86%);padding:22px 16px;border-radius:18px;background:var(--bg);border:1px solid var(--line);box-shadow:0 14px 40px #000a;text-align:center}.lk svg{width:34px;height:34px;fill:none;stroke:var(--acc);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.lk b{font:400 34px/1 "Bebas Neue",Impact,sans-serif}.lk span{font-size:15px;color:var(--mut);font-weight:600}
+.tile small{font-size:13px;color:var(--mut);font-weight:600}.tile .pl2{display:block;color:var(--ink);font-weight:700}.tile .pl2.top{color:var(--gold,#f2c14e)}
 .rbk{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;margin-top:12px;padding:0 16px;border-radius:14px;background:var(--pan);border:1px solid var(--line);text-align:left}.rbk svg{width:22px;height:22px;fill:none;stroke:var(--acc);stroke-width:2;stroke-linejoin:round}.rbk b{flex:1;font-size:16px}.rbk .go{font-size:22px;color:var(--mut)}
 .rl2{list-style:none;margin:0;padding:0}.rl2 li{padding:12px 0;font-size:16px;line-height:1.4;border-bottom:1px solid var(--line)}.rl2 li:last-child{border-bottom:0}.rl2 .sub{padding-left:20px;font-size:15px;color:var(--mut)}
 .seg{display:inline-flex;background:var(--pan);border:1px solid var(--line);border-radius:99px;padding:3px;margin-bottom:10px}
@@ -335,6 +337,12 @@ const byName = (a, b) => P(a.p).name.localeCompare(P(b.p).name);
 const MINGP = 3;   // per-game rankings need this many games with stats, so one hot game can't top the list
 const fair = (x, m = mode, k) => x.GP && (m !== 'avg' || k === 'W' || x.GP >= MINGP);
 const ranked = (sc, k, m = mode) => Object.values(totals(sc)).filter(x => fair(x, m, k) && enough(x, k)).sort((a, b) => val(b, k, m) - val(a, k, m) || byName(a, b));
+const ord = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+function place(x, k) {   // "3rd", or "T-3rd" when tied. Nothing for zeros, turnovers, or too few games/shots
+  if (k === 'TO' || !x.GP || !(val(x, k) > 0)) return '';
+  const r = ranked(scope, k), v = val(x, k), eq = y => Math.abs(val(y, k) - v) < 1e-9; if (!r.some(y => y.p === x.p)) return '';
+  return (r.filter(eq).length > 1 ? 'T-' : '') + ord(r.filter(y => !eq(y) && val(y, k) > v).length + 1);
+}
 const face = (p, cls = 'face') => p && p.photo ? `<img class="${cls}" src="${esc(p.photo)}" alt="" loading="lazy">` : `<span class="${cls} ini" aria-hidden="true">${esc(p ? p.name.slice(0, 2) : '?')}</span>`;
 const logo = (t, cls = 'logo', named) => T(t).logo ? `<img class="${cls}" src="${esc(T(t).logo)}" alt="${named ? '' : esc(t)}">` : `<span class="${cls || 'logo'} ini" style="background:${T(t).color}" aria-hidden="true">${esc(String(t).slice(0, 1))}</span>`;
 const debut = id => D.events.find(e => Object.values(e.teams).some(r => r.includes(id)) || D.games.some(g => g.ev === e.name && g.box && g.box[id]));
@@ -449,8 +457,8 @@ player(id) {
   const badges = [...p.titles.map(t => `<span class="badge g">🏆 ${esc(t)} champ</span>`), ...p.mvps.map(t => `<span class="badge g">MVP ${esc(t)}</span>`),
     held.length ? `<button class="badge" data-go="records">${held.length} league record${held.length > 1 ? 's' : ''} ›</button>` : ''].join('');
   const info = [p.full !== p.name ? p.full : '', p.nick ? `“${p.nick}”` : '', p.how, [p.ht, p.wt].filter(Boolean).join(' · ')].filter(Boolean).map(esc).join('<br>');
-  const t = k => `<div class="tile"><b>${show(x, k)}</b><small>${k}</small></div>`;
-  const bar = (n, m, a) => `<div class="bar"><div class="top"><b>${n}</b><span>${m}/${a} · ${pct(m, a)}</span></div><div class="tr"><i style="width:${a ? Math.round(100*m/a) : 0}%"></i></div></div>`;
+  const t = k => { const n = place(x, k); return `<div class="tile"><b>${show(x, k)}</b><small>${k}</small>${n ? `<small class="pl2${/^(T-)?1st$/.test(n) ? ' top' : ''}">(${n})</small>` : ''}</div>`; };
+  const bar = (n, m, a, k) => `<div class="bar"><div class="top"><b>${n}</b><span>${m}/${a} · ${pct(m, a)}${place(x, k) ? ` (${place(x, k)})` : ''}</span></div><div class="tr"><i style="width:${a ? Math.round(100*m/a) : 0}%"></i></div></div>`;
   const log = lines(scope).filter(l => l.p === p.id);
   const split = mine.filter(e => inScope(e.name)).slice().reverse().map(e => { const y = totals(e.id)[p.id]; if (!y) return '';
     return `<tr><td class="pl"><button data-go="team-${tid(e, y.t)}">${esc(e.name)}<small>${esc(y.t)} · ${esc(e.format)}</small></button></td><td>${y.G}</td><td>${y.W}-${y.L}</td>${['PTS','REB','AST'].map(k => `<td>${y.GP ? show(y, k) : '–'}</td>`).join('')}</tr>`; }).join('');
@@ -461,7 +469,7 @@ player(id) {
     ${x.GP ? (() => { const r = ranked(scope, 'FP'), i = r.findIndex(y => y.p === p.id); return `<button class="card fpbig" data-fp><span><small>Fantasy points${mode === 'avg' ? ' per game' : ''}</small><b>${show(x, 'FP')}</b></span><span class="rnk">${i < 0 ? '–' : '#' + (i + 1)}<small>${i < 0 ? `needs ${MINGP} games` : `of ${r.length}`}</small></span></button>`; })() : ''}
     <h2>Stats <small class="fmt">${esc(scopeName())}</small></h2>${modeSeg()}
     <div class="tiles"><div class="tile"><b>${x.G}</b><small>GAMES</small></div><div class="tile"><b>${x.W}-${x.L}</b><small>RECORD</small></div>${['PTS','REB','AST','STL','BLK','TO'].map(t).join('')}</div>${x.GP < x.G ? `<p class="empty">Stats from ${x.GP} of ${x.G} games. The rest aren't logged yet.</p>` : ''}
-    <h2>Shooting</h2><div class="card">${bar('FG % (all shots)', x.FGM, x.FGA)}${bar('Inside % (1-pointers)', x['1PM'], x['1PA'])}${bar('Outside % (2-pointers)', x['2PM'], x['2PA'])}</div>
+    <h2>Shooting</h2><div class="card">${bar('FG % (all shots)', x.FGM, x.FGA, 'FG')}${bar('Inside % (1-pointers)', x['1PM'], x['1PA'], 'IN')}${bar('Outside % (2-pointers)', x['2PM'], x['2PA'], 'OUT')}</div>
     <h2>By tournament</h2><div class="card scroll"><table class="box"><thead><tr><th>Tournament</th><th>G</th><th>W-L</th><th>PTS</th><th>REB</th><th>AST</th></tr></thead><tbody>${split}</tbody></table></div>
     <h2>Game log</h2><div class="card">${log.length ? log.slice().reverse().map(l => { const my = l.res === 'W' ? l.g.ws : l.g.ls, th = l.res === 'W' ? l.g.ls : l.g.ws;
       return `<button class="row" data-go="game-${gid(l.g)}">${logo(l.o, 'logo', true)}
@@ -510,6 +518,7 @@ rules(id) {
 },
 rankings() {
   const R = D.rankings; if (!R) return '<p class="empty">No rankings yet.</p>';
+  if (R.locked) return `<div class="lockd"><div class="card" aria-hidden="true">${[62, 48, 70, 55, 44, 66, 52, 58, 40, 64].map((w, i) => `<div class="row"><span class="rk">${i + 1}</span><span class="gh c"></span><span class="n"><span class="gh" style="width:${w}%"></span><span class="gh s" style="width:${w * .6}%"></span></span></div>`).join('')}</div><div class="lk"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg><b>Rankings coming soon</b><span>Primetime and Consensus</span></div></div>`;
   const cl = rkBy === 'prime', x = cl ? R.primetime : R.consensus, e = D.events[0], pick = id => (e.draft || []).findIndex(d => d[0] === id) + 1;
   const row = (id, i, sub, v) => { const p = P(id), n = (p ? p.name : id); return `<${p ? `button data-go="player-${slug(id)}"` : 'div'} class="row"><span class="rk">${i+1}</span>${face(p || {name: n})}<span class="n"><b>${esc(n)}</b><small>${esc(sub)}</small></span>${v ? `<span class="v">${v}</span>` : ''}</${p ? 'button' : 'div'}>`; };
   const seg = (k, n) => `<button data-rk="${k}" aria-pressed="${rkBy === k}" class="${rkBy === k ? 'on' : ''}">${n}</button>`;
@@ -624,7 +633,7 @@ async function playerCard(id) {
   const h = k.honors(p); if (h) txt(h, 60, 300, 84, {c: '#f2c14e'});
   txt(show(x, 'FP') + '', 60, 560, 220, {max: 420}); txt(`Fantasy points${mode === 'avg' ? ' per game' : ''}`, 64, 612, 34, {w: 700}); txt(i < 0 ? `${x.GP} game${x.GP > 1 ? 's' : ''} so far` : `#${i + 1} of ${r.length} players`, 64, 660, 34, {w: 600});
   txt(p.name, 60, 900, 190, {max: 640}); txt(`${x.t} · ${x.W}-${x.L}`, 1020, 895, 44, {w: 700, a: 'right', max: 340});
-  ['PTS','REB','AST','STL','BLK'].forEach((s, n) => { const w = 180, X = 60 + n*195; k.box(X, 945, w, 220); txt(show(x, s) + '', X + w/2, 1056, 104, {a: 'center', max: w - 20}); txt(s, X + w/2, 1130, 32, {w: 700, a: 'center', c: '#a5b4c9'}); });
+  ['PTS','REB','AST','STL','BLK'].forEach((s, n) => { const w = 180, X = 60 + n*195; k.box(X, 945, w, 220); txt(show(x, s) + '', X + w/2, 1056, 104, {a: 'center', max: w - 20}); const q = place(x, s), top = /^(T-)?[1-5](st|nd|rd|th)$/.test(q); txt(s, X + w/2, 1106, 32, {w: 700, a: 'center', c: '#a5b4c9'}); if (top) txt(`(${q})`, X + w/2, 1144, 30, {w: 700, a: 'center', c: /^(T-)?1st$/.test(q) ? '#f2c14e' : '#f3f4f6', max: w - 16}); });
   txt(`${mode === 'avg' ? 'Per game' : 'Totals'} · ${x.GP} games with stats · ${pct(x.FGM, x.FGA)} shooting`, 540, 1230, 34, {w: 600, a: 'center'});
   k.foot(); return [k.c, `${p.name} stat card`];
 }
