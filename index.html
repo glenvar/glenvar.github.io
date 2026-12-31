@@ -116,6 +116,8 @@ nav button.on{color:var(--acc)}
 .tile{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}
 .tile b{display:block;font-family:"Bebas Neue",Impact,sans-serif;font-size:32px;font-weight:400;line-height:1}
 .tile small{font-size:13px;color:var(--mut);font-weight:600}
+.rbk{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;margin-top:12px;padding:0 16px;border-radius:14px;background:var(--pan);border:1px solid var(--line);text-align:left}.rbk svg{width:22px;height:22px;fill:none;stroke:var(--acc);stroke-width:2;stroke-linejoin:round}.rbk b{flex:1;font-size:16px}.rbk .go{font-size:22px;color:var(--mut)}
+.rl2{list-style:none;margin:0;padding:0}.rl2 li{padding:12px 0;font-size:16px;line-height:1.4;border-bottom:1px solid var(--line)}.rl2 li:last-child{border-bottom:0}.rl2 .sub{padding-left:20px;font-size:15px;color:var(--mut)}
 .seg{display:inline-flex;background:var(--pan);border:1px solid var(--line);border-radius:99px;padding:3px;margin-bottom:10px}
 .seg button{padding:7px 16px;border-radius:99px;font-size:14px;font-weight:600;color:var(--mut);min-height:44px}
 .seg button.on{background:var(--pan2);color:var(--ink)}
@@ -497,10 +499,14 @@ event(id) {
   const e = D.events.find(e => e.id === id); if (!e) return '<p class="empty">Tournament not found.</p>';
   const gs = D.games.filter(g => g.ev === e.name), st = standings(e);
   return `${evChips(e.id)}<div class="hero evh"><img${e.logo ? ' class="ev"' : ''} src="${esc(e.logo || 'img/glenvar.webp')}" alt=""><span><span class="lbl">${esc(e.date)} · ${esc(e.format)}</span><h1>${esc(e.name)}</h1><span class="lbl">${e.champion ? `Champions: ${esc(e.champion)}` : 'In progress'}</span></span></div>
-    ${liveCard(e)}${e.kind === 'Tournament' ? `<h2>Bracket</h2>${bracket(e)}` : ''}
+    ${(e.rulebook || []).length ? `<button class="rbk" data-go="rules-${e.id}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6c-2-1.6-5-2-8-2v14c3 0 6 .4 8 2 2-1.6 5-2 8-2V4c-3 0-6 .4-8 2zM12 6v14"/></svg><b>Rulebook</b><span class="go" aria-hidden="true">›</span></button>` : ''}${liveCard(e)}${e.kind === 'Tournament' ? `<h2>Bracket</h2>${bracket(e)}` : ''}
     <h2>Teams</h2><div class="card">${st.map((s, i) => `<button class="row" data-go="team-${tid(e, s.t)}"><span class="rk">${i+1}</span>${logo(s.t, 'logo', true)}<span class="n"><b>${esc(s.t)}</b><small>${e.teams[s.t].map(p => esc(P(p).name)).join(', ')}</small></span><span class="v">${s.W}-${s.L}</span></button>`).join('')}</div>
     ${gs.length ? `<h2>Games</h2><div class="card">${gs.slice().reverse().map(gameRow).join('')}</div>` : ''}
     ${e.draft && e.draft.length ? `<h2>Draft</h2><div class="pk1">${e.draft.map(([p, t], i) => `<button data-go="player-${slug(p)}" style="--tc:${T(t).color}"><small>Pick ${i+1}</small>${face(P(p))}${esc(P(p).name)}<small>${esc(t)}</small></button>`).join('')}</div>` : ''}`;
+},
+rules(id) {
+  const e = D.events.find(e => e.id === id); if (!e || !(e.rulebook || []).length) return '<p class="empty">No rulebook yet.</p>';
+  return `<div class="hero evh"><img${e.logo ? ' class="ev"' : ''} src="${esc(e.logo || 'img/glenvar.webp')}" alt=""><span><span class="lbl">Official rules</span><h1>${esc(e.name)}</h1></span></div>` + e.rulebook.map(([n, rs]) => `<h2>${esc(n)}</h2><div class="card"><ul class="rl2">${rs.map(x => `<li${x[0] === '>' ? ' class="sub"' : ''}>${esc(x.replace(/^>/, ''))}</li>`).join('')}</ul></div>`).join('');
 },
 rankings() {
   const R = D.rankings; if (!R) return '<p class="empty">No rankings yet.</p>';
@@ -618,7 +624,7 @@ async function playerCard(id) {
   const h = k.honors(p); if (h) txt(h, 60, 300, 84, {c: '#f2c14e'});
   txt(show(x, 'FP') + '', 60, 560, 220, {max: 420}); txt(`Fantasy points${mode === 'avg' ? ' per game' : ''}`, 64, 612, 34, {w: 700}); txt(i < 0 ? `${x.GP} game${x.GP > 1 ? 's' : ''} so far` : `#${i + 1} of ${r.length} players`, 64, 660, 34, {w: 600});
   txt(p.name, 60, 900, 190, {max: 640}); txt(`${x.t} · ${x.W}-${x.L}`, 1020, 895, 44, {w: 700, a: 'right', max: 340});
-  ['PTS','REB','AST','STL','BLK'].forEach((s, n) => { const w = 180, X = 60 + n*195; k.box(X, 945, w, 220); txt(show(x, s) + '', X + w/2, 1070, 110, {a: 'center', max: w - 20}); txt(s, X + w/2, 1130, 32, {w: 700, a: 'center', c: '#a5b4c9'}); });
+  ['PTS','REB','AST','STL','BLK'].forEach((s, n) => { const w = 180, X = 60 + n*195; k.box(X, 945, w, 220); txt(show(x, s) + '', X + w/2, 1056, 104, {a: 'center', max: w - 20}); txt(s, X + w/2, 1130, 32, {w: 700, a: 'center', c: '#a5b4c9'}); });
   txt(`${mode === 'avg' ? 'Per game' : 'Totals'} · ${x.GP} games with stats · ${pct(x.FGM, x.FGA)} shooting`, 540, 1230, 34, {w: 600, a: 'center'});
   k.foot(); return [k.c, `${p.name} stat card`];
 }
@@ -723,17 +729,17 @@ function render(quiet) {
   let h = location.hash.slice(1) || 'home'; h = OLD[h] || h;
   const [kind, ...rest] = h.split('-'); const arg = rest.join('-');
   const top = TOP.includes(h) ? h : null;
-  const base = top || ({vs: 'stats', event: 'games', player: 'stats', team: 'games', game: 'games'})[kind] || 'home';
+  const base = top || ({vs: 'stats', event: 'games', player: 'stats', team: 'games', game: 'games', rules: 'games'})[kind] || 'home';
   let html;
   try { html = top ? V[top]() : V[kind] ? V[kind](arg) : V.home(); } catch (err) { html = `<p class="empty">Something went wrong: ${esc(err.message)}</p>`; }
   const v = $('#view'); v.innerHTML = html; v.classList.remove('in');
   if (!quiet) { v.querySelectorAll('.card>.row').forEach(x => x.style.setProperty('--i', [...x.parentNode.children].indexOf(x))); void v.offsetWidth; v.classList.add('in'); v.querySelectorAll('.score .mid:not(.tbd),.fpbig b,.nextb .num').forEach(roll); }
   const pl = kind === 'player' && D.players.find(p => slug(p.id) === arg), tm = kind === 'team' && findTeam(arg)[1], gm = kind === 'game' && D.games.find(g => gid(g) === arg);
-  const ev = h === 'games' ? D.events[D.events.length - 1] : kind === 'event' ? D.events.find(e => e.id === arg) : kind === 'team' ? findTeam(arg)[0] : gm ? E(gm.ev) : null, th = kind === 'event' && arg === 'next' ? D.next && D.next.theme : ev && ev.theme;
+  const ev = h === 'games' ? D.events[D.events.length - 1] : kind === 'event' || kind === 'rules' ? D.events.find(e => e.id === arg) : kind === 'team' ? findTeam(arg)[0] : gm ? E(gm.ev) : null, th = kind === 'event' && arg === 'next' ? D.next && D.next.theme : ev && ev.theme;
   document.documentElement.dataset.theme = h === 'records' ? 'hall' : (!top || h === 'games') && th || '';   // tournament pages wear their own colors; everything else stays navy
-  $('#title').textContent = top ? NAMES[top] : kind === 'vs' ? (vsNow.length > 2 ? 'Compare players' : 'Player vs player') : pl ? pl.name : tm ? tm : gm ? GL(gm.lab) : kind === 'event' ? (ev ? ev.name : arg === 'next' && D.next ? D.next.name : 'Tournament') : 'Glenvar App';
+  $('#title').textContent = top ? NAMES[top] : kind === 'vs' ? (vsNow.length > 2 ? 'Compare players' : 'Player vs player') : pl ? pl.name : tm ? tm : gm ? GL(gm.lab) : kind === 'event' ? (ev ? ev.name : arg === 'next' && D.next ? D.next.name : 'Tournament') : kind === 'rules' ? 'Rulebook' : 'Glenvar App';
   $('#back').classList.toggle('on', !top && h !== 'home');
-  scopeBar(!['game', 'games', 'team', 'event', 'rankings'].includes(kind));
+  scopeBar(!['game', 'games', 'team', 'event', 'rankings', 'rules'].includes(kind));
   document.documentElement.style.setProperty('--hh', document.querySelector('header').offsetHeight + 'px');
   document.querySelectorAll('#nav button').forEach(b => { b.classList.toggle('on', b.dataset.v === base); b.toggleAttribute('aria-current', b.dataset.v === base); });
   window._base = base; if (top === 'records') lights();
