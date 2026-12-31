@@ -514,7 +514,8 @@ event(id) {
 },
 rules(id) {
   const e = D.events.find(e => e.id === id); if (!e || !(e.rulebook || []).length) return '<p class="empty">No rulebook yet.</p>';
-  return `<div class="hero evh"><img${e.logo ? ' class="ev"' : ''} src="${esc(e.logo || 'img/glenvar.webp')}" alt=""><span><span class="lbl">Official rules</span><h1>${esc(e.name)}</h1></span></div>` + e.rulebook.map(([n, rs]) => `<h2>${esc(n)}</h2><div class="card"><ul class="rl2">${rs.map(x => `<li${x[0] === '>' ? ' class="sub"' : ''}>${esc(x.replace(/^>/, ''))}</li>`).join('')}</ul></div>`).join('');
+  return `<div class="hero evh"><img${e.logo ? ' class="ev"' : ''} src="${esc(e.logo || 'img/glenvar.webp')}" alt=""><span><span class="lbl">Official rules</span><h1>${esc(e.name)}</h1></span></div>
+    <div class="acts"><div class="seg full">${e.rulebook.map(([n], i) => `<button data-rb="${i}" aria-pressed="${rbTab === i}" class="${rbTab === i ? 'on' : ''}">${esc(n)}</button>`).join('')}</div></div>` + (e.rulebook[rbTab] || e.rulebook[0])[1].map(([n, rs]) => `<h2>${esc(n)}</h2><div class="card"><ul class="rl2">${rs.map(x => `<li${x[0] === '>' ? ' class="sub"' : ''}>${esc(x.replace(/^>/, ''))}</li>`).join('')}</ul></div>`).join('');
 },
 rankings() {
   const R = D.rankings; if (!R) return '<p class="empty">No rankings yet.</p>';
@@ -576,7 +577,7 @@ records() {
   return h;
 }
 };
-let vsNow = [];
+let vsNow = [], rbTab = 0;   // rbTab = rulebook tab
 /* ---- compare 3 to 5 players ---- */
 const VSMAX = 5;
 const vsGo = ids => { const h = `vs-${ids.join('.')}`; if (location.hash.slice(1) === h) return; SCR[h] = scrollY; location.replace('#' + h); };
@@ -819,6 +820,7 @@ document.addEventListener('click', ev => {
   else if ('fp' in b.dataset) { sortKey = 'FP'; go('stats'); }
   else if (b.dataset.go) go(b.dataset.go);
   else if (b.dataset.v) go(b.dataset.v);
+  else if (b.dataset.rb) { rbTab = +b.dataset.rb; flip('rb'); }
   else if (b.dataset.rk) { rkBy = b.dataset.rk; flip('rk'); }
   else if (b.dataset.mode) { mode = b.dataset.mode; flip('mode'); }
   else if (b.id === 'back') { if (depth > 0) { depth--; history.back(); } else go(window._base || 'home'); }
