@@ -17,11 +17,20 @@ header img{width:38px;height:38px;border-radius:50%}
 main{max-width:480px;margin:0 auto;padding:6px 16px 96px}
 h1{font:400 36px/1.05 "Bebas Neue",Impact,sans-serif;letter-spacing:.5px;margin:0}
 p{margin:2px 0 12px;color:var(--mut);font-size:15px}
-#grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 6px}
-#grid button{position:relative;display:grid;justify-items:center;gap:3px;font-size:14px;font-weight:600}
-#grid img{width:min(100%,72px);aspect-ratio:1;border-radius:50%;background:var(--pan);border:2px solid var(--line);object-fit:cover;pointer-events:none}
-#grid .on img{opacity:.35}
-#grid i{position:absolute;top:0;left:50%;width:72px;height:72px;margin-left:-36px;display:grid;place-items:center;font:400 42px/1 "Bebas Neue",Impact,sans-serif;text-shadow:0 1px 6px #000}
+#top{background:var(--bg)}
+.pickst #top{position:sticky;top:0;z-index:3;padding-top:6px;margin-top:-6px}
+#cols,#grid button{display:grid;grid-template-columns:46px minmax(0,1fr) repeat(5,31px);align-items:center;column-gap:4px;width:100%}
+#cols{padding:4px 0;border-bottom:1px solid var(--line);color:var(--mut);font-size:12px;font-weight:700;text-align:center}
+#cols i{font-style:normal}
+#grid button{height:58px;border-bottom:1px solid var(--line);text-align:left}
+#grid .f{position:relative;width:46px;height:46px}
+#grid img{width:46px;height:46px;border-radius:50%;background:var(--pan);object-fit:cover;pointer-events:none;display:block}
+#grid .f u{position:absolute;inset:0;display:grid;place-items:center;font:400 34px/1 "Bebas Neue",Impact,sans-serif;text-decoration:none;text-shadow:0 1px 6px #000}
+#grid .n{padding-left:6px;font-weight:700;font-size:16px;line-height:1.2}
+#grid small{display:block;font-size:12px;font-weight:500;color:var(--mut)}
+#grid b{font:400 24px/1 "Bebas Neue",Impact,sans-serif;text-align:center}
+#grid .on{background:var(--pan)}#grid .on img{opacity:.3}
+.lead{color:var(--acc)!important}
 #list{list-style:none;margin:0;padding:0}
 #list li{display:grid;grid-template-columns:28px 36px 1fr 40px 40px 40px;align-items:center;gap:6px;height:48px;border-bottom:1px solid var(--line);background:var(--bg)}
 #list li.drag{background:var(--pan);position:relative;z-index:2}
@@ -37,8 +46,9 @@ p{margin:2px 0 12px;color:var(--mut);font-size:15px}
 #mvp img{width:min(100%,76px);aspect-ratio:1;border-radius:50%;object-fit:cover}
 #mvp .on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #stats{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:14px;text-align:center;font-size:13px;color:var(--mut)}
-#stats caption{caption-side:bottom;padding-top:10px}
-#stats td{padding:5px 0;border-bottom:1px solid var(--line)}
+#stats em{font:600 14px Inter,sans-serif;margin-left:5px;color:var(--mut)}
+#recs{font-size:13px;margin-top:10px}
+#stats td{padding:4px 0;border-bottom:1px solid var(--line)}
 #stats b{display:block;font:400 26px/1 "Bebas Neue",Impact,sans-serif;color:var(--ink)}
 textarea{width:100%;height:180px;border-radius:12px;border:1px solid var(--line);background:var(--pan);color:var(--ink);font:500 16px/1.4 Inter,sans-serif;padding:12px;resize:none}
 #bar{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);z-index:5}
@@ -52,9 +62,10 @@ textarea{width:100%;height:180px;border-radius:12px;border:1px solid var(--line)
 </style></head><body>
 <header><img src="santa.webp" alt=""><span>Santa Bowl 2026 vote</span><span id="q"></span></header>
 <main>
-<h1 id="h" aria-live="polite"></h1><p id="s"></p>
-<div id="mvp"></div>
-<table id="stats"><caption>Santa Bowl totals, 5 games each</caption><tbody><tr><td><b>19</b>Points</td><td><b>23</b>Points</td><td><b>17</b>Points</td></tr><tr><td><b>37</b>Rebounds</td><td><b>20</b>Rebounds</td><td><b>23</b>Rebounds</td></tr><tr><td><b>8</b>Assists</td><td><b>6</b>Assists</td><td><b>2</b>Assists</td></tr><tr><td><b>4</b>Steals</td><td><b>3</b>Steals</td><td><b>2</b>Steals</td></tr><tr><td><b>28%</b>Shooting</td><td><b>38%</b>Shooting</td><td><b>32%</b>Shooting</td></tr></tbody></table><div id="grid"></div><ol id="list"></ol>
+<div id="top"><h1 id="h" aria-live="polite"></h1><p id="s"></p>
+<div id="cols"><span></span><span></span><i>PTS</i><i>REB</i><i>AST</i><i>STL</i><i>BLK</i></div></div>
+<div id="mvp"></div><table id="stats"></table><p id="recs"></p>
+<div id="grid"></div><ol id="list"></ol>
 <textarea id="note" maxlength="1000" aria-labelledby="h s" placeholder="Type here"></textarea>
 </main>
 <div id="bar"><div><button id="back"></button><button id="next"></button><a id="send" target="_blank" rel="noopener">Submit with Google</a></div></div>
@@ -63,8 +74,9 @@ textarea{width:100%;height:180px;border-radius:12px;border:1px solid var(--line)
 const LIVE = true;   // votes go to the Google Form
 const FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSc0FJ0swuklFum2Tb34uAtr_3QBw4PIwgy83w2Gm_S_tfXLvw/viewform';   // "Final Vote" form, one response per Google account
 const P = [['AB','ab'],['AJ','aj'],['Chris (Sires)','sires','Sires'],['Damian','damian'],['Dennis','dennis'],['JJ','jj'],['Jose (Sloth)','jose','Jose'],['Kevin','kevin'],['Kirk','kirk'],['Mark','mark'],['Martin','martin'],['Mateo','mateo'],['Nick','nick'],['Nico','nico'],['Ricky','ricky'],['Vic','vic']];
+const ST = {"cols":["PTS","REB","AST","STL","BLK"],"recs":"Game records = most in one game. AB: 8 points (tied with Kevin), 11 rebounds, 3 steals. Kevin: 8 points (tied with AB). Shooting rank needs 15 shots.","p":{"ricky":{"team":"Warriors 3-2","rec":["3-2",0,false],"GR":[0,0,false],"PTS":[12,4,true],"REB":[18,7,false],"AST":[3,8,true],"STL":[0,13,true],"BLK":[0,8,true],"FG":["23%",7,true]},"sires":{"team":"Warriors 3-2","rec":["3-2",0,false],"GR":[2,0,false],"PTS":[12,4,true],"REB":[19,5,true],"AST":[7,2,true],"STL":[3,3,true],"BLK":[3,1,false],"FG":["29%",5,false]},"kirk":{"team":"Warriors 3-2","rec":["3-2",0,false],"GR":[0,0,false],"PTS":[17,3,false],"REB":[23,3,false],"AST":[2,10,true],"STL":[2,5,true],"BLK":[0,8,true],"FG":["32%",3,false]},"ab":{"team":"Knicks 5-0","rec":["5-0",0,false],"GR":[3,0,false],"PTS":[19,2,false],"REB":[37,1,false],"AST":[8,1,false],"STL":[4,1,true],"BLK":[1,2,true],"FG":["28%",6,false]},"mateo":{"team":"Knicks 5-0","rec":["5-0",0,false],"GR":[0,0,false],"PTS":[10,9,false],"REB":[14,11,false],"AST":[7,2,true],"STL":[1,8,true],"BLK":[1,2,true],"FG":["30%",4,false]},"kevin":{"team":"Knicks 5-0","rec":["5-0",0,false],"GR":[1,0,false],"PTS":[23,1,false],"REB":[20,4,false],"AST":[6,5,false],"STL":[3,3,true],"BLK":[1,2,true],"FG":["37%",2,false]},"jj":{"team":"Warriors 3-2","rec":["3-2",0,false],"GR":[0,0,false],"PTS":[7,10,true],"REB":[19,5,true],"AST":[5,6,true],"STL":[2,5,true],"BLK":[1,2,true],"FG":["23%",7,true]},"mark":{"team":"Knicks 5-0","rec":["5-0",0,false],"GR":[0,0,false],"PTS":[4,12,true],"REB":[17,8,true],"AST":[1,12,true],"STL":[2,5,true],"BLK":[0,8,true],"FG":["23%",0,false]},"martin":{"team":"Lakers 1-3","rec":["1-3",0,false],"GR":[0,0,false],"PTS":[11,6,true],"REB":[10,14,true],"AST":[2,10,true],"STL":[1,8,true],"BLK":[0,8,true],"FG":["45%",1,false]},"aj":{"team":"Kings 0-4","rec":["0-4",0,false],"GR":[0,0,false],"PTS":[4,12,true],"REB":[15,10,false],"AST":[3,8,true],"STL":[1,8,true],"BLK":[1,2,true],"FG":["6%",12,false]},"dennis":{"team":"Kings 0-4","rec":["0-4",0,false],"GR":[0,0,false],"PTS":[11,6,true],"REB":[24,2,false],"AST":[5,6,true],"STL":[4,1,true],"BLK":[0,8,true],"FG":["23%",7,true]},"vic":{"team":"Lakers 1-3","rec":["1-3",0,false],"GR":[0,0,false],"PTS":[11,6,true],"REB":[10,14,true],"AST":[7,2,true],"STL":[0,13,true],"BLK":[0,8,true],"FG":["21%",10,false]},"nico":{"team":"Kings 0-4","rec":["0-4",0,false],"GR":[0,0,false],"PTS":[7,10,true],"REB":[17,8,true],"AST":[0,14,true],"STL":[1,8,true],"BLK":[1,2,true],"FG":["19%",11,false]},"jose":{"team":"Lakers 1-3","rec":["1-3",0,false],"GR":[0,0,false],"PTS":[2,15,true],"REB":[9,16,false],"AST":[0,14,true],"STL":[0,13,true],"BLK":[0,8,true],"FG":["29%",0,false]},"nick":{"team":"Lakers 1-3","rec":["1-3",0,false],"GR":[0,0,false],"PTS":[4,12,true],"REB":[12,12,true],"AST":[1,12,true],"STL":[1,8,true],"BLK":[0,8,true],"FG":["50%",0,false]},"damian":{"team":"Kings 0-4","rec":["0-4",0,false],"GR":[0,0,false],"PTS":[2,15,true],"REB":[12,12,true],"AST":[0,14,true],"STL":[0,13,true],"BLK":[0,8,true],"FG":["20%",0,false]}}};   // filled by tools/vote_stats.py
 const MVP = [0, 7, 8], N = P.length, KEY = 'sb26-ballot', $ = i => document.getElementById(i);
-const img = i => `<img src="img/${P[i][1]}.webp" alt="" draggable="false">`;
+const img = i => `<img src="img/${P[i][1]}.webp" alt="" decoding="sync" draggable="false">`;
 let S = {step: 0, order: [], mvp: null, note: ''};
 try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && Array.isArray(o.order) && new Set(o.order).size === o.order.length && o.order.every(i => P[i])) S = {...S, ...o}; } catch {}
 if (S.v !== 2 || S.step > 3 || S.order.length < N && S.step > 1) S.step = 0;   // v 2 = MVP first
@@ -75,14 +87,14 @@ const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></
 function draw() {
   save();
   const k = S.order.length, st = S.step;
-  $('mvp').hidden = $('stats').hidden = st !== 0; $('grid').hidden = st !== 1; $('list').hidden = st !== 2 && st !== 4; $('note').hidden = st !== 3; $('bar').hidden = st === 4 && !LIVE; $('next').hidden = LIVE && st > 2; $('send').hidden = !LIVE || st < 3; $('send').href = link();
+  $('mvp').hidden = $('stats').hidden = $('recs').hidden = st !== 0; $('grid').hidden = $('cols').hidden = st !== 1; document.body.className = st === 1 ? 'pickst' : ''; $('list').hidden = st !== 2 && st !== 4; $('note').hidden = st !== 3; $('bar').hidden = st === 4 && !LIVE; $('next').hidden = LIVE && st > 2; $('send').hidden = !LIVE || st < 3; $('send').href = link();
   $('q').textContent = ['1 of 3', '2 of 3', '2 of 3', '3 of 3', ''][st];
   $('h').textContent = ['Who is your MVP?', k < N ? `Tap your #${k + 1}` : 'All 16 ranked', 'Your rankings', 'What should we change?', LIVE ? 'One more tap' : 'Preview only'][st];
-  $('s').textContent = ['One pick.', k ? 'Tap a player again to take him off.' : 'Best to worst, by how they played that day. Rank yourself too.', 'Hold the lines and drag, or use the arrows.', 'Format, rules, drafting, anything. Optional.', LIVE ? 'Hit Submit on the Google page. Your vote only counts after that.' : 'Nothing was sent. This is just to try it.'][st];
+  $('s').textContent = ['Santa Bowl totals, ranked out of 16 players.', k ? 'Tap a player again to take him off.' : 'Best to worst. Rank yourself too. Red = led the tournament.', 'Hold the lines and drag, or use the arrows.', 'Format, rules, drafting, anything. Optional.', LIVE ? 'Hit Submit on the Google page. Your vote only counts after that.' : 'Nothing was sent. This is just to try it.'][st];
   $('back').textContent = st === 1 && k ? 'Undo' : 'Back'; $('back').disabled = !st;
   $('next').textContent = ['Next', k < N ? `${N - k} left` : 'See my list', 'Looks right', 'Submit', ''][st];
   $('next').disabled = st === 0 ? S.mvp === null : st === 1 && k < N;
-  if (st === 1) $('grid').innerHTML = P.map((p, i) => { const r = S.order.indexOf(i); return `<button data-i="${i}" class="${r < 0 ? '' : 'on'}" aria-label="${p[0]}${r < 0 ? '' : ', ranked ' + (r + 1)}">${img(i)}${r < 0 ? '' : `<i>${r + 1}</i>`}${p[2] || p[0]}</button>`; }).join('');
+  if (st === 1) $('grid').innerHTML = P.map((p, i) => { const r = S.order.indexOf(i), x = ST.p[p[1]]; return `<button data-i="${i}" class="${r < 0 ? '' : 'on'}" aria-label="${p[0]}${r < 0 ? '' : ', ranked ' + (r + 1)}"><span class="f">${img(i)}${r < 0 ? '' : `<u>${r + 1}</u>`}</span><span class="n">${p[2] || p[0]}<small>${x.team}</small></span>${ST.cols.map(k => `<b class="${x[k][1] === 1 ? 'lead' : ''}">${x[k][0]}</b>`).join('')}</button>`; }).join('');
   if (st === 2 || st === 4) { $('list').innerHTML = S.order.map(i => `<li data-i="${i}"><b></b>${img(i)}<span>${P[i][0]}</span>${st === 4 ? '' : `<button data-d="-1" aria-label="Move ${P[i][0]} up">${svg('M6 15l6-6 6 6')}</button><button data-d="1" aria-label="Move ${P[i][0]} down">${svg('M6 9l6 6 6-6')}</button><button class="grip" tabindex="-1" aria-label="Drag ${P[i][0]}">${svg('M4 8h16M4 12h16M4 16h16')}</button>`}</li>`).join(''); number(); }
   if (st === 0) $('mvp').innerHTML = MVP.map(i => `<button data-i="${i}" aria-pressed="${S.mvp === i}" class="${S.mvp === i ? 'on' : ''}">${img(i)}${P[i][0]}</button>`).join('');
   if (st === 3) $('note').value = S.note;
@@ -93,6 +105,9 @@ function number() {
   save();
 }
 const link = () => FORM + '?usp=pp_url&' + [['entry.53108979', P[S.mvp]?.[0]], ['entry.2092785164', S.order.map((i, n) => `${n + 1}. ${P[i][0]}`).join('\n')], ['entry.1577173529', S.note.trim()]].filter(x => x[1]).map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&');
+const nth = n => n + (['th', 'st', 'nd', 'rd'][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || 'th');
+$('stats').innerHTML = [['rec', 'Team record'], ['PTS', 'Points'], ['REB', 'Rebounds'], ['AST', 'Assists'], ['STL', 'Steals'], ['BLK', 'Blocks'], ['FG', 'Shooting'], ['GR', 'Game records']].map(([k, n]) => '<tr>' + MVP.map(i => { const [v, r, tie] = ST.p[P[i][1]][k]; return `<td><b class="${r === 1 ? 'lead' : ''}">${v}${r ? `<em class="${r === 1 ? 'lead' : ''}">${tie ? 'T-' : ''}${nth(r)}</em>` : ''}</b>${n}</td>`; }).join('') + '</tr>').join('');
+$('recs').textContent = ST.recs;
 const go = n => { S.step = n; draw(); scrollTo(0, 0); };
 $('grid').onclick = e => { const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.i, r = S.order.indexOf(i); r < 0 ? S.order.push(i) : S.order.splice(r, 1); draw(); };
 $('list').onclick = e => { const b = e.target.closest('[data-d]'); if (!b) return; const l = b.closest('li'); b.dataset.d < 0 ? l.previousElementSibling?.before(l) : l.nextElementSibling?.after(l); number(); };
