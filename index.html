@@ -290,7 +290,7 @@ const FPW = {PTS:2,REB:1.2,AST:1.5,STL:3,BLK:3,TO:-1};
 const r1 = n => Math.round(n*10)/10;
 const fpOf = b => r1(Object.entries(FPW).reduce((a, [k, w]) => a + w*b[k], 0) - 0.5*(b['1PA'] + b['2PA'] - b['1PM'] - b['2PM']));   // a miss costs 0.5, so FG% counts
 const KEYS = ['FP','PTS','REB','AST','STL','BLK','TO','1PM','1PA','2PM','2PA'];
-let D, LIVE = {}, scope = 'all', sortKey = 'FP', mode = 'avg', query = '', rkBy = 'prime', depth = 0;
+let D, LIVE = {}, scope = 'all', sortKey = 'FP', mode = 'avg', query = '', depth = 0;
 try { scope = localStorage.getItem('gv-scope') || 'all'; } catch (e) {}
 
 const pct = (m, a) => a ? Math.round(100*m/a) + '%' : '–';
@@ -405,14 +405,6 @@ const yt = id => `https://youtu.be/${encodeURIComponent(id)}`;
 const thumb = id => `https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault.jpg`;
 const epRow = x => `<a class="ep" href="${yt(x.yt)}" target="_blank" rel="noopener"><span class="th"><img src="${thumb(x.yt)}" alt="" loading="lazy"></span><span><b>Episode ${esc(x.n)}</b><small>${esc(x.title)} · ${esc(x.date)}</small></span></a>`;
 const evChips = on => { const c = [...(nextOn() ? [['next', D.next.name]] : []), ...D.events.slice().reverse().map(e => [e.id, e.name])]; return c.length < 2 ? '' : `<div class="sorts">${c.map(([id, n]) => `<button class="chip${id === on ? ' on' : ''}" aria-pressed="${id === on}" data-go="event-${id}">${esc(n.replace(/^Glenvar /, ''))}</button>`).join('')}</div>`; };
-// Primetime rankings. "tiers" = the last spot of each tier in the before-the-games order. Tier 1 is sorted by stats alone, the rest by the blend.
-// Tiers switch off once a second tournament has stats. Recalculates itself when stats change.
-function primeRank() {
-  const {base, weight, tiers} = D.rankings.primetime, all = ranked('all', 'FP', 'avg').filter(x => base.includes(x.p)), st = all.map(x => x.p);
-  const first = new Set(D.games.filter(g => g.box).map(g => g.ev)).size < 2;
-  return base.map((id, i) => { const s = st.indexOf(id) + 1 || i + 1, tier = first && tiers ? tiers.findIndex(n => i < n) + 1 : 0, x = all.find(x => x.p === id); return {id, exp: i + 1, st: s, tier, fp: x ? show(x, 'FP', 'avg') : '–', v: tier === 1 ? s : r1(100*(weight*(i + 1) + (1 - weight)*s))}; }).sort((a, b) => a.tier - b.tier || a.v - b.v || a.st - b.st);
-}
-
 const V = {
 home() {
   const e = latest(), champ = e.champion, c = T(champ).color;
@@ -521,13 +513,11 @@ rules(id) {
 },
 rankings() {
   const R = D.rankings; if (!R) return '<p class="empty">No rankings yet.</p>';
-  if (R.locked) return `<div class="lockd"><div class="card" aria-hidden="true">${[62, 48, 70, 55, 44, 66, 52, 58, 40, 64].map((w, i) => `<div class="row"><span class="rk">${i + 1}</span><span class="gh c"></span><span class="n"><span class="gh" style="width:${w}%"></span><span class="gh s" style="width:${w * .6}%"></span></span></div>`).join('')}</div><div class="lk"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg><b>Rankings coming soon</b><span>Primetime and Consensus</span></div></div>`;
-  const cl = rkBy === 'prime', x = cl ? R.primetime : R.consensus, e = D.events[0], pick = id => (e.draft || []).findIndex(d => d[0] === id) + 1;
+  if (R.locked) return `<div class="lockd"><div class="card" aria-hidden="true">${[62, 48, 70, 55, 44, 66, 52, 58, 40, 64].map((w, i) => `<div class="row"><span class="rk">${i + 1}</span><span class="gh c"></span><span class="n"><span class="gh" style="width:${w}%"></span><span class="gh s" style="width:${w * .6}%"></span></span></div>`).join('')}</div><div class="lk"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg><b>Rankings coming soon</b><span>Voted by the group</span></div></div>`;
+  const x = R.consensus, e = D.events[0], pick = id => (e.draft || []).findIndex(d => d[0] === id) + 1;
   const row = (id, i, sub, v) => { const p = P(id), n = (p ? p.name : id); return `<${p ? `button data-go="player-${slug(id)}"` : 'div'} class="row"><span class="rk">${i+1}</span>${face(p || {name: n})}<span class="n"><b>${esc(n)}</b><small>${esc(sub)}</small></span>${v ? `<span class="v">${v}</span>` : ''}</${p ? 'button' : 'div'}>`; };
-  const seg = (k, n) => `<button data-rk="${k}" aria-pressed="${rkBy === k}" class="${rkBy === k ? 'on' : ''}">${n}</button>`;
-  return `<div class="acts"><div class="seg full">${seg('prime', 'Primetime')}${seg('group', 'Consensus')}</div></div>
-    <p class="hint">${esc(x.by)}</p>
-    ${cl ? (() => { const r = primeRank(); return [...new Set(r.map(y => y.tier))].map(t => `${t ? `<h2>Tier ${t}</h2>` : ''}<div class="card">${r.map((y, i) => y.tier === t ? row(y.id, i, `Before the games: #${y.exp}`, y.fp) : '').join('')}</div>`).join(''); })() : `<div class="card">` + x.list.map((id, i) => row(id, i, P(id) ? (pick(id) ? `Drafted #${pick(id)}` : '') : "Didn't play")).join('') + '</div>'}${x.how ? `<details class="how"><summary>How this works</summary><p>${esc(x.how)}</p></details>` : ''}${x.next ? `<div class="note">${esc(x.next)}</div>` : ''}`;
+  return `<p class="hint">${esc(x.by)}</p>
+    ${`<div class="card">` + x.list.map((id, i) => row(id, i, P(id) ? (pick(id) ? `Drafted #${pick(id)}` : '') : "Didn't play")).join('') + '</div>'}${x.how ? `<details class="how"><summary>How this works</summary><p>${esc(x.how)}</p></details>` : ''}${x.next ? `<div class="note">${esc(x.next)}</div>` : ''}`;
 },
 team(id) {
   const [e, t] = findTeam(id); if (!e) return '<p class="empty">Team not found.</p>';
@@ -823,7 +813,6 @@ document.addEventListener('click', ev => {
   else if (b.dataset.go) go(b.dataset.go);
   else if (b.dataset.v) go(b.dataset.v);
   else if (b.dataset.rb) { rbTab = +b.dataset.rb; flip('rb'); }
-  else if (b.dataset.rk) { rkBy = b.dataset.rk; flip('rk'); }
   else if (b.dataset.mode) { mode = b.dataset.mode; flip('mode'); }
   else if (b.id === 'back') { if (depth > 0) { depth--; history.back(); } else go(window._base || 'home'); }
 });
