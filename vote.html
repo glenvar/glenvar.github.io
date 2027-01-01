@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Santa Bowl final rankings</title>
-<meta name="claude:search" content="A phone ballot for ranking 16 basketball players from best to worst. Tap faces in order and each one gets the next number, fix the order by dragging. It also asks for an MVP pick and ideas for next time. Dark green, sports-app style, like a fantasy draft board.">
+<meta name="claude:search" content="A phone ballot for ranking 16 basketball players from best to worst. All 16 are in one list; drag a player, use the arrows, or tap his number to send him to any spot. It also asks for an MVP pick and ideas for next time. Dark green, sports-app style, like a fantasy draft board.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#0a2118">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
@@ -19,28 +19,35 @@ h1{font:400 36px/1.05 "Bebas Neue",Impact,sans-serif;letter-spacing:.5px;margin:
 p{margin:2px 0 12px;color:var(--mut);font-size:15px}
 #top{background:var(--bg)}
 .pickst #top{position:sticky;top:0;z-index:3;padding-top:6px;margin-top:-6px}
-#cols,#grid button{display:grid;grid-template-columns:46px minmax(0,1fr) repeat(5,31px);align-items:center;column-gap:4px;width:100%}
-#cols{padding:4px 0;border-bottom:1px solid var(--line);color:var(--mut);font-size:12px;font-weight:700;text-align:center}
+#cols{display:grid;grid-template-columns:repeat(5,1fr);margin:0 84px 0 90px;padding:2px 0 4px;color:var(--mut);font-size:12px;font-weight:700;text-align:center}
 #cols i{font-style:normal}
-#grid button{height:58px;border-bottom:1px solid var(--line);text-align:left}
-#grid .f{position:relative;width:46px;height:46px}
-#grid img{width:46px;height:46px;border-radius:50%;background:var(--pan);object-fit:cover;pointer-events:none;display:block}
-#grid .f u{position:absolute;inset:0;display:grid;place-items:center;font:400 34px/1 "Bebas Neue",Impact,sans-serif;text-decoration:none;text-shadow:0 1px 6px #000}
-#grid .n{padding-left:6px;font-weight:700;font-size:16px;line-height:1.2}
-#grid small{display:block;font-size:12px;font-weight:500;color:var(--mut)}
-#grid b{font:400 22px/1 "Bebas Neue",Impact,sans-serif;text-align:center}
-#grid .on{background:var(--pan)}#grid .on img{opacity:.3}
+.pickst #top{border-bottom:1px solid var(--line)}
+.pickst p{margin-bottom:6px;min-height:63px}
 .lead{color:var(--acc)!important}
 #list{list-style:none;margin:0;padding:0}
-#list li{display:grid;grid-template-columns:28px 36px 1fr 40px 40px 40px;align-items:center;gap:6px;height:48px;border-bottom:1px solid var(--line);background:var(--bg)}
-#list li.drag{background:var(--pan);position:relative;z-index:2}
-#list b{font:400 26px/1 "Bebas Neue",Impact,sans-serif;text-align:center}
-#list img{width:36px;height:36px;border-radius:50%;background:var(--pan);object-fit:cover}
-#list span{font-weight:600}
-#list button{height:44px;display:grid;place-items:center}
-#list svg{width:20px;height:20px;stroke:var(--mut);stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#list li{display:grid;grid-template-columns:40px 42px 1fr 38px 38px;align-items:center;column-gap:4px;height:66px;border-bottom:1px solid var(--line);background:var(--bg);transition:background .5s}
+#list li.hit,#list li.drag{background:var(--pan);transition:none}
+#list li.drag{position:relative;z-index:2}
+#list .num{width:38px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--pan);font:400 26px/1 "Bebas Neue",Impact,sans-serif}
+#list img{width:42px;height:42px;border-radius:50%;background:var(--pan);object-fit:cover;pointer-events:none}
+#list .n{font-weight:700;font-size:16px;line-height:1.2;padding-left:4px}
+#list .st{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;margin-top:3px}
+#list .st b{font:400 19px/1 "Bebas Neue",Impact,sans-serif;color:var(--mut)}
+#list .ar{display:grid}
+#list .ar button{height:32px;display:grid;place-items:center}
+#list .grip{height:60px;display:grid;place-items:center;touch-action:none;cursor:grab}
+#list svg{width:20px;height:20px;stroke:var(--ink);stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
 #list button:disabled{opacity:.25}
-#list .grip{touch-action:none;cursor:grab}
+#list.done li{grid-template-columns:40px 36px 1fr;height:46px}
+#list.done img{width:34px;height:34px}
+#list.done .num{border:0;background:none;display:grid;place-items:center}
+#pick{position:fixed;inset:auto 0 0;margin:0 auto;width:100%;max-width:480px;border:0;border-radius:20px 20px 0 0;background:var(--pan);color:var(--ink);padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+#pick::backdrop{background:#000a}
+#pick h2{font:400 28px/1.1 "Bebas Neue",Impact,sans-serif;margin:0 0 12px}
+#pick div{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#pick div button{height:54px;border-radius:12px;background:var(--bg);font:400 28px/1 "Bebas Neue",Impact,sans-serif}
+#pick div .on{background:var(--ink);color:var(--bg)}
+#close{width:100%;height:48px;margin-top:8px;font-weight:700}
 #mvp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 #mvp button{display:grid;justify-items:center;gap:6px;padding:10px 6px;border-radius:16px;background:var(--pan);border:2px solid var(--line);font-weight:700;font-size:17px}
 #mvp img{width:min(100%,76px);aspect-ratio:1;border-radius:50%;object-fit:cover}
@@ -59,16 +66,18 @@ textarea{width:100%;height:180px;border-radius:12px;border:1px solid var(--line)
 #next,#send{flex:1;background:var(--acc);color:#1c0503}
 #send{height:50px;border-radius:14px;font-weight:700;font-size:17px;display:grid;place-items:center;text-decoration:none}
 #bar button:disabled{background:var(--pan);color:var(--mut);cursor:default}
+@media(max-width:359px){#cols{font-size:10px}#list .st b{font-size:16px}}
 [hidden]{display:none!important}
 </style></head><body>
 <header><img src="santa.webp" alt=""><span>Santa Bowl 2026 vote</span><span id="q"></span></header>
 <main>
 <div id="top"><h1 id="h" aria-live="polite"></h1><p id="s"></p>
-<div id="cols"><span></span><span></span><i>PTS</i><i>REB</i><i>AST</i><i>STL</i><i>BLK</i></div></div>
+<div id="cols"><i>PTS</i><i>REB</i><i>AST</i><i>STL</i><i>BLK</i></div></div>
 <div id="mvp"></div><table id="stats"></table><p id="recs"></p>
-<div id="grid"></div><ol id="list"></ol>
+<ol id="list"></ol>
 <textarea id="note" maxlength="1000" aria-labelledby="h s" placeholder="Type here"></textarea>
 </main>
+<dialog id="pick" aria-labelledby="ph"><h2 id="ph"></h2><div id="nums"></div><button id="close">Cancel</button></dialog>
 <div id="bar"><div><button id="back"></button><button id="next"></button><a id="send" target="_blank" rel="noopener">Submit with Google</a></div></div>
 <script>
 {
@@ -80,29 +89,31 @@ const MVP = [0, 7, 8], N = P.length, KEY = 'sb26-ballot', $ = i => document.getE
 const img = i => `<img src="img/${P[i][1]}.webp" alt="" decoding="sync" draggable="false">`;
 let S = {step: 0, order: [], mvp: null, note: ''};
 try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && Array.isArray(o.order) && new Set(o.order).size === o.order.length && o.order.every(i => P[i])) S = {...S, ...o}; } catch {}
-if (S.v !== 2 || S.step > 3 || S.order.length < N && S.step > 1) S.step = 0;   // v 2 = MVP first
-S.v = 2;
+if (S.v !== 3) { S.moved = S.order.length > 0; S.step = 0; }   // v 3 = one list; anyone already picked stays on top, the rest follow A to Z
+S.v = 3; if (S.step === 2 || S.step > 3) S.step = 0;
+P.forEach((p, i) => S.order.includes(i) || S.order.push(i));
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+const RULE2 = 'Now that it’s over, who’s the best, 1 to 16? Not a redraft, not just stats.', RULE = RULE2 + ' Tap a number to move a guy.';
 const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 
 function draw() {
   save();
-  const k = S.order.length, st = S.step;
-  $('mvp').hidden = $('stats').hidden = $('recs').hidden = st !== 0; $('grid').hidden = $('cols').hidden = st !== 1; document.body.className = st === 1 ? 'pickst' : ''; $('list').hidden = st !== 2 && st !== 4; $('note').hidden = st !== 3; $('bar').hidden = st === 4 && !LIVE; $('next').hidden = LIVE && st > 2; $('send').hidden = !LIVE || st < 3; $('send').href = link();
-  $('q').textContent = ['1 of 3', '2 of 3', '2 of 3', '3 of 3', ''][st];
-  $('h').textContent = ['Who is your MVP?', k < N ? `Tap your #${k + 1}` : 'All 16 ranked', 'Your rankings', 'What should we change?', LIVE ? 'One more tap' : 'Preview only'][st];
-  $('s').textContent = ['Santa Bowl totals, ranked out of 16 players.', k ? 'Tap a player again to take him off.' : 'Best to worst. Rank yourself too. Stats are per game, red = best.', 'Hold the lines and drag, or use the arrows.', 'Format, rules, drafting, anything. Optional.', LIVE ? 'Hit Submit on the Google page. Your vote only counts after that.' : 'Nothing was sent. This is just to try it.'][st];
-  $('back').textContent = st === 1 && k ? 'Undo' : 'Back'; $('back').disabled = !st;
-  $('next').textContent = ['Next', k < N ? `${N - k} left` : 'See my list', 'Looks right', 'Submit', ''][st];
-  $('next').disabled = st === 0 ? S.mvp === null : st === 1 && k < N;
-  if (st === 1) $('grid').innerHTML = P.map((p, i) => { const r = S.order.indexOf(i), x = ST.p[p[1]]; return `<button data-i="${i}" class="${r < 0 ? '' : 'on'}" aria-label="${p[0]}${r < 0 ? '' : ', ranked ' + (r + 1)}"><span class="f">${img(i)}${r < 0 ? '' : `<u>${r + 1}</u>`}</span><span class="n">${p[2] || p[0]}<small>${x.team}</small></span>${ST.cols.map(k => `<b class="${x[k][1] === 1 ? 'lead' : ''}">${x[k][0]}</b>`).join('')}</button>`; }).join('');
-  if (st === 2 || st === 4) { $('list').innerHTML = S.order.map(i => `<li data-i="${i}"><b></b>${img(i)}<span>${P[i][0]}</span>${st === 4 ? '' : `<button data-d="-1" aria-label="Move ${P[i][0]} up">${svg('M6 15l6-6 6 6')}</button><button data-d="1" aria-label="Move ${P[i][0]} down">${svg('M6 9l6 6 6-6')}</button><button class="grip" tabindex="-1" aria-label="Drag ${P[i][0]}">${svg('M4 8h16M4 12h16M4 16h16')}</button>`}</li>`).join(''); number(); }
+  const st = S.step;
+  $('mvp').hidden = $('stats').hidden = $('recs').hidden = st !== 0; $('cols').hidden = st !== 1; document.body.className = st === 1 ? 'pickst' : ''; $('list').hidden = st !== 1 && st !== 4; $('list').className = st === 4 ? 'done' : ''; $('note').hidden = st !== 3; $('bar').hidden = st === 4 && !LIVE; $('next').hidden = LIVE && st > 2; $('send').hidden = !LIVE || st < 3; $('send').href = link();
+  $('q').textContent = ['1 of 3', '2 of 3', '', '3 of 3', ''][st];
+  $('h').textContent = ['Who is your MVP?', 'Re-rank all 16', '', 'What should we change?', LIVE ? 'One more tap' : 'Preview only'][st];
+  $('s').textContent = ['Santa Bowl totals, ranked out of 16 players.', RULE, '', 'Format, rules, drafting, anything. Optional.', LIVE ? 'Hit Submit on the Google page. Your vote only counts after that.' : 'Nothing was sent. This is just to try it.'][st];
+  $('back').textContent = 'Back'; $('back').disabled = !st;
+  if (st === 1 || st === 4) { $('list').innerHTML = S.order.map(i => { const x = ST.p[P[i][1]], nm = P[i][0]; return st === 4 ? `<li data-i="${i}"><b class="num"></b>${img(i)}<span class="n">${nm}</span></li>` : `<li data-i="${i}"><button class="num"></button>${img(i)}<span class="n">${nm}<span class="st">${ST.cols.map(k => `<b class="${x[k][1] === 1 ? 'lead' : ''}">${x[k][0]}</b>`).join('')}</span></span><span class="ar"><button data-d="-1" aria-label="Move ${nm} up">${svg('M6 15l6-6 6 6')}</button><button data-d="1" aria-label="Move ${nm} down">${svg('M6 9l6 6 6-6')}</button></span><button class="grip" tabindex="-1" aria-label="Drag ${nm}">${svg('M4 8h16M4 12h16M4 16h16')}</button></li>`; }).join(''); number(); }
+  ready();
   if (st === 0) $('mvp').innerHTML = MVP.map(i => `<button data-i="${i}" aria-pressed="${S.mvp === i}" class="${S.mvp === i ? 'on' : ''}">${img(i)}${P[i][0]}</button>`).join('');
   if (st === 3) $('note').value = S.note;
 }
+const ready = () => { const st = S.step, ok = st === 0 ? S.mvp !== null : S.moved; $('next').disabled = !ok; $('next').textContent = st === 1 ? (ok ? 'Looks right' : 'Put them in order') : 'Next'; };
+const moved = l => { S.moved = true; number(); ready(); $('s').textContent = `${P[+l.dataset.i][0]} is #${[...$('list').children].indexOf(l) + 1}. ${RULE2}`; l.classList.add('hit'); setTimeout(() => l.classList.remove('hit'), 500); };
 function number() {
   const L = [...$('list').children]; S.order = L.map(l => +l.dataset.i);
-  L.forEach((l, n) => { l.firstChild.textContent = n + 1; const b = l.querySelectorAll('[data-d]'); if (b[0]) { b[0].disabled = !n; b[1].disabled = n === N - 1; } });
+  L.forEach((l, n) => { const f = l.firstChild; f.textContent = n + 1; if (f.tagName === 'BUTTON') f.setAttribute('aria-label', `${P[S.order[n]][0]} is number ${n + 1}. Change`); const b = l.querySelectorAll('[data-d]'); if (b[0]) { b[0].disabled = !n; b[1].disabled = n === N - 1; } });
   save();
 }
 const link = () => FORM + '?usp=pp_url&' + [['entry.53108979', P[S.mvp]?.[0]], ['entry.2092785164', S.order.map((i, n) => `${n + 1}. ${P[i][0]}`).join('\n')], ['entry.1577173529', S.note.trim()]].filter(x => x[1]).map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&');
@@ -110,25 +121,29 @@ const nth = n => n + (['th', 'st', 'nd', 'rd'][n % 100 > 10 && n % 100 < 14 ? 0 
 $('stats').innerHTML = [['rec', 'Team record'], ['PTS', 'Points'], ['REB', 'Rebounds'], ['AST', 'Assists'], ['STL', 'Steals'], ['BLK', 'Blocks'], ['FG', 'Shooting'], ['GR', 'Stat records']].map(([k, n]) => '<tr>' + MVP.map(i => { const x = ST.p[P[i][1]], [v, r, tie] = x.tot[k] || x[k]; return `<td><b class="${r === 1 ? 'lead' : ''}">${v}${r ? `<em class="${r === 1 ? 'lead' : ''}">${tie ? 'T-' : ''}${nth(r)}</em>` : ''}</b>${n}${x.tot[k] ? `<small>${x[k][0]} a game</small>` : ''}</td>`; }).join('') + '</tr>').join('');
 $('recs').textContent = ST.recs;
 const go = n => { S.step = n; draw(); scrollTo(0, 0); };
-$('grid').onclick = e => { const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.i, r = S.order.indexOf(i); r < 0 ? S.order.push(i) : S.order.splice(r, 1); draw(); };
-$('list').onclick = e => { const b = e.target.closest('[data-d]'); if (!b) return; const l = b.closest('li'); b.dataset.d < 0 ? l.previousElementSibling?.before(l) : l.nextElementSibling?.after(l); number(); };
+let M = null;
+$('list').onclick = e => {
+  const b = e.target.closest('button'), l = b?.closest('li'); if (!l) return;
+  if (b.dataset.d) { b.dataset.d < 0 ? l.previousElementSibling?.before(l) : l.nextElementSibling?.after(l); moved(l); }
+  else if (b.className === 'num') { M = l; const at = S.order.indexOf(+l.dataset.i); $('ph').textContent = `Move ${P[+l.dataset.i][0]} to`; $('nums').innerHTML = S.order.map((_, n) => `<button data-n="${n}" class="${n === at ? 'on' : ''}">${n + 1}</button>`).join(''); $('pick').showModal(); }
+};
+$('nums').onclick = e => { const b = e.target.closest('button'); if (!b) return; const to = +b.dataset.n; $('pick').close(); const o = [...$('list').children].filter(l => l !== M); to < o.length ? o[to].before(M) : o.at(-1).after(M); moved(M); };
+$('close').onclick = () => $('pick').close(); $('pick').onclick = e => { if (e.target === $('pick')) $('pick').close(); };
 let D = null;
-$('list').addEventListener('pointerdown', e => { const g = e.target.closest('.grip'); if (!g) return; e.preventDefault(); D = g.closest('li'); D.classList.add('drag'); try { g.setPointerCapture(e.pointerId); } catch {} });
+$('list').addEventListener('pointerdown', e => { const g = e.target.closest('.grip'); if (!g) return; e.preventDefault(); D = g.closest('li'); D.classList.add('drag'); Y = e.clientY; requestAnimationFrame(edge); try { g.setPointerCapture(e.pointerId); } catch {} });
 // the dragged row stays put in the page and its neighbors jump over it, so an iPhone never loses the finger
-addEventListener('pointermove', e => {
-  if (!D) return;
-  if (e.clientY > innerHeight - 110) scrollBy(0, 10); else if (e.clientY < 70) scrollBy(0, -10);
-  for (let n = 0; n < N; n++) { const a = D.previousElementSibling, b = D.nextElementSibling, y = e.clientY;
-    if (a && y < a.getBoundingClientRect().bottom - 12) D.after(a); else if (b && y > b.getBoundingClientRect().top + 12) D.before(b); else break; }
-  number();
-});
-const drop = () => { if (D) { D.classList.remove('drag'); D = null; number(); } };
+let Y = 0;
+const shift = () => { for (let n = 0; n < N; n++) { const a = D.previousElementSibling, b = D.nextElementSibling;
+  if (a && Y < a.getBoundingClientRect().bottom - 16) D.after(a); else if (b && Y > b.getBoundingClientRect().top + 16) D.before(b); else break; } number(); };
+const edge = () => { if (!D) return; const top = $('top').getBoundingClientRect().bottom + 30, bot = innerHeight - 120; if (Y > bot) scrollBy(0, 7); else if (Y < top) scrollBy(0, -7); shift(); requestAnimationFrame(edge); };   // holding near an edge keeps scrolling
+addEventListener('pointermove', e => { if (D) Y = e.clientY; });
+const drop = () => { if (D) { const l = D; D = null; l.classList.remove('drag'); moved(l); } };
 addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
 $('mvp').onclick = e => { const b = e.target.closest('button'); if (b) { S.mvp = +b.dataset.i; draw(); } };
 $('note').oninput = e => { S.note = e.target.value; save(); $('send').href = link(); };
 $('send').onclick = () => setTimeout(() => S.step === 3 && go(4), 300);
-$('back').onclick = () => { if (S.step === 1 && S.order.length) { S.order.pop(); draw(); } else go(S.step - 1); };
-$('next').onclick = () => go(S.step + 1);
+$('back').onclick = () => go(S.step === 3 ? 1 : S.step === 4 ? 3 : 0);
+$('next').onclick = () => go(S.step === 1 ? 3 : 1);
 draw();
 }
 </script></body></html>
